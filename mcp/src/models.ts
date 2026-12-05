@@ -51,11 +51,11 @@ export interface Unit {
 const WHISPER = ["decoder_model_merged_q4f16.onnx", "vocab.json", "silero_vad.onnx"];
 
 export const UNITS: Record<string, Unit> = {
-  seda: { id: "seda", name: "Seda (Türkçe yazıya döküm)", dir: "seda-v0.2", probe: "model.json", mb: 162 },
-  duyu: { id: "duyu", name: "Duyu (Türkçe yazıya döküm)", dir: "duyu-small", probe: "model.json", mb: 56 },
+  seda: { id: "seda", name: "Seda (chuyển giọng nói tiếng Thổ Nhĩ Kỳ thành văn bản)", dir: "seda-v0.2", probe: "model.json", mb: 162 },
+  duyu: { id: "duyu", name: "Duyu (chuyển giọng nói tiếng Thổ Nhĩ Kỳ thành văn bản)", dir: "duyu-small", probe: "model.json", mb: 56 },
   "whisper-turbo": {
     id: "whisper-turbo",
-    name: "Whisper Turbo (Türkçe ve İngilizce yazıya döküm)",
+    name: "Whisper Turbo (chuyển giọng nói tiếng Thổ Nhĩ Kỳ và tiếng Anh thành văn bản)",
     dir: "whisper-large-v3-turbo",
     probe: "model.json",
     files: ["encoder_model_fp16.onnx", ...WHISPER],
@@ -63,7 +63,7 @@ export const UNITS: Record<string, Unit> = {
   },
   "whisper-turbo-q4": {
     id: "whisper-turbo-q4",
-    name: "Whisper Turbo Hafif (Türkçe ve İngilizce yazıya döküm)",
+    name: "Whisper Turbo nhẹ (chuyển giọng nói tiếng Thổ Nhĩ Kỳ và tiếng Anh thành văn bản)",
     dir: "whisper-large-v3-turbo",
     probe: "model.json",
     files: ["encoder_model_q4f16.onnx", ...WHISPER],
@@ -71,20 +71,20 @@ export const UNITS: Record<string, Unit> = {
   },
   mihu: {
     id: "mihu",
-    name: "Mihu (Türkçe yazıya döküm)",
+    name: "Mihu (chuyển giọng nói tiếng Thổ Nhĩ Kỳ thành văn bản)",
     dir: "turkish-stt-66m-v2",
     probe: "model.json",
     files: ["encoder.webgpu.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt", "silero_vad.onnx"],
     mb: 67,
   },
-  punct: { id: "punct", name: "Noktalama ve büyük harf", dir: PUNCT_DIR, probe: "model.json", mb: 31 },
-  speakers: { id: "speakers", name: "Konuşmacı ayırma", dir: SPEAKER_DIR, probe: "model.json", files: ["campplus.onnx"], mb: 29 },
-  faces: { id: "faces", name: "Yüz bulma", dir: "yunet-face", probe: "model.json", files: ["yunet.onnx"], mb: 1 },
+  punct: { id: "punct", name: "Dấu câu và chữ hoa", dir: PUNCT_DIR, probe: "model.json", mb: 31 },
+  speakers: { id: "speakers", name: "Tách người nói", dir: SPEAKER_DIR, probe: "model.json", files: ["campplus.onnx"], mb: 29 },
+  faces: { id: "faces", name: "Tìm khuôn mặt", dir: "yunet-face", probe: "model.json", files: ["yunet.onnx"], mb: 1 },
   "voice-ema": { id: "voice-ema", name: "Seslendirme: EMA Lightning", dir: "ema-lightning", probe: "model.json", mb: 37 },
   "voice-mini": { id: "voice-mini", name: "Seslendirme: Antalia Mini", dir: "antalia-mini", probe: "model.json", mb: 24 },
   "voice-ahenk": { id: "voice-ahenk", name: "Seslendirme: Ahenk Cep", dir: "ahenk-cep", probe: "model.json", mb: 18 },
   "voice-supertonic": { id: "voice-supertonic", name: "Seslendirme: Supertonic 3", dir: "supertonic-3", probe: "model.json", mb: 203 },
-  "voice-chatterbox": { id: "voice-chatterbox", name: "Seslendirme: Chatterbox (konuşmacının kendi sesi)", dir: "chatterbox-v2", probe: "model.json", mb: 866 },
+  "voice-chatterbox": { id: "voice-chatterbox", name: "Lồng tiếng: Chatterbox (giọng của chính người nói)", dir: "chatterbox-v2", probe: "model.json", mb: 866 },
 };
 
 const MT_MB: Record<string, number> = { "tr-en": 357, "en-tr": 357, "de-en": 131, "en-de": 131, "fr-en": 133, "en-fr": 133, "es-en": 141, "en-es": 141, "ru-en": 138, "en-ru": 138 };
@@ -93,7 +93,7 @@ for (const pair of MT_PAIRS) {
   const [from, to] = pair.split("-");
   UNITS[`translate-${pair}`] = {
     id: `translate-${pair}`,
-    name: `Çeviri ${MT_NAMES[from]} → ${MT_NAMES[to]}`,
+    name: `Dịch ${MT_NAMES[from]} → ${MT_NAMES[to]}`,
     dir: mtDir(pair),
     probe: "model.json",
     mb: MT_MB[pair],
@@ -134,8 +134,8 @@ export const isReady = (id: string) => unitDir(UNITS[id]) !== null;
 export class ModelMissing extends Error {
   constructor(readonly unit: Unit) {
     super(
-      `${unit.name} modeli bu bilgisayarda yok (yaklaşık ${unit.mb} MB). Kullanıcıya sor: "${unit.name} için yaklaşık ${unit.mb} MB indirilsin mi?" ` +
-        `Kullanıcı kabul ederse download_models aracını models: ["${unit.id}"] ile çağır, sonra bu işi yeniden dene. Kullanıcı onaylamadan indirme.`,
+      `Máy này chưa có model ${unit.name} (khoảng ${unit.mb} MB). Hãy hỏi người dùng: "Tải khoảng ${unit.mb} MB cho ${unit.name}?" ` +
+        `Nếu người dùng đồng ý, gọi tool download_models với models: ["${unit.id}"], rồi thử lại job này. Không tải khi người dùng chưa đồng ý.`,
     );
   }
 }

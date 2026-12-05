@@ -35,8 +35,8 @@ const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 export function familyOf(path: string): string {
   const b = readFileSync(path);
   const tag = b.toString("ascii", 0, 4);
-  if (tag === "wOFF" || tag === "wOF2") throw new Error("Yazı tipi dosyası TTF ya da OTF olmalı (woff libass'ta çalışmaz).");
-  if (tag === "ttcf") throw new Error("TTC koleksiyonları desteklenmiyor; tek bir TTF ya da OTF verilmeli.");
+  if (tag === "wOFF" || tag === "wOF2") throw new Error("File font phải là TTF hoặc OTF (woff không chạy với libass).");
+  if (tag === "ttcf") throw new Error("Không hỗ trợ bộ sưu tập TTC; hãy truyền một file TTF hoặc OTF.");
   const tables = b.readUInt16BE(4);
   for (let i = 0; i < tables; i++) {
     const at = 12 + i * 16;
@@ -59,7 +59,7 @@ export function familyOf(path: string): string {
     const family = names.get(16) ?? names.get(1);
     if (family) return family;
   }
-  throw new Error("Yazı tipi dosyasında aile adı bulunamadı.");
+  throw new Error("Không tìm thấy tên family trong file font.");
 }
 
 export interface ResolvedFont {

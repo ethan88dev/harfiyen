@@ -14,9 +14,9 @@ import type { Transcript } from "./transcript";
 
 /** The span the faces are found over: the transcript's range, or all of the file. */
 async function span(t: Transcript) {
-  if (!t.source) throw new Error("Bu transkriptin bağlı bir video dosyası yok; set_source ile verilmeli.");
+  if (!t.source) throw new Error("Transcript này chưa gắn file video; hãy truyền bằng set_source.");
   const info = await probe(t.source);
-  if (!info.hasVideo || !info.width || !info.height) throw new Error("Dosyada görüntü yok; yüz bulmak için video gerekir.");
+  if (!info.hasVideo || !info.width || !info.height) throw new Error("File không có hình; cần video để tìm khuôn mặt.");
   const start = t.range?.start ?? 0;
   const end = Math.min(t.range?.end ?? info.duration, info.duration || Infinity);
   return { file: t.source, start, end, info };
@@ -25,7 +25,7 @@ async function span(t: Transcript) {
 /** The faces of the transcript's media, found anew. */
 export async function findFaces(t: Transcript, progress: Progress): Promise<Faces> {
   const { file, start, end, info } = await span(t);
-  progress(0, "yüz bulma modeli yükleniyor");
+  progress(0, "đang nạp model tìm khuôn mặt");
   const detect = await faceDetector("faces");
   const { width: pw, height: ph } = inputSize(info.width, info.height);
   const pixels = new Uint8Array(INPUT * INPUT * 4);
@@ -47,7 +47,7 @@ export async function findFaces(t: Transcript, progress: Progress): Promise<Face
       if (patch) mouths.set(ids[k], { t: t0, patch });
       else mouths.delete(ids[k]);
     });
-    if (i % 10 === 0) progress(Math.min(0.99, i / total), `yüzler aranıyor (${Math.round(t0 - start)} / ${Math.round(end - start)} sn)`);
+    if (i % 10 === 0) progress(Math.min(0.99, i / total), `đang tìm khuôn mặt (${Math.round(t0 - start)} / ${Math.round(end - start)} giây)`);
   }
   const tracks: FaceTrack[] = tracker.finish().map(({ boxes }) => ({ boxes }));
   progress(1);
@@ -64,7 +64,7 @@ export function keepFaces(t: Transcript, faces: Faces) {
 
 /** What was found, in words: each face's time in view and, when speakers are told apart, whose face it is. */
 export function describeFaces(t: Transcript, faces: Faces): string {
-  if (!faces.tracks.length) return "Görüntüde yüz bulunamadı.";
+  if (!faces.tracks.length) return "Không tìm thấy khuôn mặt trong hình.";
   const sp = t.speakers && t.speakers.names.length > 1 ? t.speakers : null;
   const match = sp ? matchSpeakers(faces, sp) : null;
   const lines = faces.tracks.map((tr, f) => {
@@ -72,9 +72,9 @@ export function describeFaces(t: Transcript, faces: Faces): string {
     const seen = b[b.length - 1].t - b[0].t + faces.step;
     const size = Math.round(Math.max(...b.map((x) => x.w)) * 100);
     const who = match ? match.face.indexOf(f) : -1;
-    const whose = who >= 0 ? ` — ${sp!.names[who]}${match!.guessed[who] ? " (ağız hareketinden tahmin)" : ""}` : "";
-    return `Yüz ${f + 1}: ${b[0].t.toFixed(1)}–${b[b.length - 1].t.toFixed(1)} sn arası, ${seen.toFixed(1)} sn görünüyor, genişlik %${size}${whose}`;
+    const whose = who >= 0 ? ` — ${sp!.names[who]}${match!.guessed[who] ? " (đoán từ cử động miệng)" : ""}` : "";
+    return `Khuôn mặt ${f + 1}: từ ${b[0].t.toFixed(1)}–${b[b.length - 1].t.toFixed(1)} giây, hiện ${seen.toFixed(1)} giây, chiều rộng ${size}%${whose}`;
   });
-  const note = sp ? "" : "\nKonuşmacılar ayrılmadığı için kadraj o an ağzı en çok oynayan yüze gider (tell_speakers ile ayrılırsa konuşmacıya göre gider).";
-  return `${faces.tracks.length} yüz bulundu (${faces.start.toFixed(1)}–${faces.end.toFixed(1)} sn).\n${lines.join("\n")}${note}`;
+  const note = sp ? "" : "\nVì chưa tách người nói, khung hình theo khuôn mặt cử động miệng nhiều nhất lúc đó (nếu tách bằng tell_speakers thì theo người nói).";
+  return `Tìm thấy ${faces.tracks.length} khuôn mặt (${faces.start.toFixed(1)}–${faces.end.toFixed(1)} giây).\n${lines.join("\n")}${note}`;
 }

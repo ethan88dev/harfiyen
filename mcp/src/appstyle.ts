@@ -90,7 +90,7 @@ export function lookOf(app: Record<string, unknown> | undefined): Look {
     if (typeof s.preset === "string" && s.preset in PRESETS) {
       look.style = PRESETS[s.preset];
       look.used.style = `stil ${s.preset}${s.preset === PRESETS[s.preset] ? "" : ` → ${look.style}`}`;
-      if (s.preset === "cam") look.chromeOnly.push({ why: "cam stili", note: "Cam stili çizilemedi (Chrome gerekir); koyu kutulu klasik stil kullanıldı." });
+      if (s.preset === "cam") look.chromeOnly.push({ why: "kiểu cam", note: "Không vẽ được kiểu cam (cần Chrome); đã dùng kiểu klasik với hộp tối." });
     }
     const k = obj(s.kinetic);
     if (typeof s.font === "string") {
@@ -105,7 +105,7 @@ export function lookOf(app: Record<string, unknown> | undefined): Look {
     }
     if (s.italic === true) look.captions.italic = true;
     if (num(s.tracking)) look.captions.tracking = s.tracking;
-    if (num(s.weight)) look.chromeOnly.push({ why: "yazı kalınlığı", note: `Projedeki yazı kalınlığı (${s.weight}) Chrome olmadan çizilemedi; ffmpeg yalnızca kalın ya da normal yazar.` });
+    if (num(s.weight)) look.chromeOnly.push({ why: "độ đậm chữ", note: `Không vẽ được độ đậm chữ của project (${s.weight}) khi không có Chrome; ffmpeg chỉ viết đậm hoặc thường.` });
     if (hex(s.textColor)) look.captions.color = hex(s.textColor);
     if (hex(s.accentColor)) look.captions.accent = hex(s.accentColor);
     // False leaves it to the font: capitals-only fonts need the Turkish upper-casing either way.
@@ -113,18 +113,18 @@ export function lookOf(app: Record<string, unknown> | undefined): Look {
     if (s.background === "box" || s.background === "outline" || s.background === "shadow") look.captions.background = s.background;
     else if (s.background === "glass") {
       look.captions.background = "box";
-      if (s.preset !== "cam") look.chromeOnly.push({ why: "buzlu cam zemin", note: "Buzlu cam zemin çizilemedi (Chrome gerekir); koyu kutu kullanıldı." });
+      if (s.preset !== "cam") look.chromeOnly.push({ why: "nền kính mờ", note: "Không vẽ được nền kính mờ (cần Chrome); đã dùng hộp tối." });
     }
     if (typeof s.voiceEmphasis === "boolean") look.emphasis = s.voiceEmphasis;
     if (typeof s.speakerNames === "boolean") look.speakerNames = s.speakerNames;
     if (s.censor === "stars" || s.censor === "blur" || s.censor === "bar" || s.censor === "hide" || s.censor === "off") look.censor = s.censor;
-    if (k?.on === true) look.chromeOnly.push({ why: "kinetik tipografi", note: "Projede kinetik tipografi açık; Chrome olmadan çizilemez, altyazı stiliyle yazıldı." });
+    if (k?.on === true) look.chromeOnly.push({ why: "kinetic typography", note: "Project đang bật kinetic typography; không vẽ được khi không có Chrome, đã ghi bằng kiểu phụ đề." });
     if (s.hidden === true) {
       look.hidden = true;
-      look.used.style = "yazısız";
+      look.used.style = "không chữ";
     }
     if (s.picture === "hidden" || s.picture === "blur") {
-      look.chromeOnly.push({ why: "gizli ya da bulanık görüntü", note: "Projede görüntü gizli ya da bulanık; Chrome olmadan görüntü olduğu gibi kullanıldı." });
+      look.chromeOnly.push({ why: "hình bị ẩn hoặc làm mờ", note: "Trong project hình bị ẩn hoặc làm mờ; khi không có Chrome hình được dùng nguyên." });
     }
     const l = obj(s.logo);
     if (l) {
@@ -147,10 +147,10 @@ export function lookOf(app: Record<string, unknown> | undefined): Look {
     const whole = c.w > 0.999 && c.h > 0.999;
     if (c.fit === "fit" && aspect) {
       Object.assign(look, { aspect, fit: "fit", backdrop: c.backdrop === "blur" ? "blur" : "black" });
-      look.used.crop = `kadraj ${aspect} sığdır, ${look.backdrop === "blur" ? "bulanık" : "siyah"} zemin`;
+      look.used.crop = `khung ${aspect} vừa khung, nền ${look.backdrop === "blur" ? "mờ" : "đen"}`;
     } else if (!whole) {
       Object.assign(look, { aspect, fit: "fill", cropBox: { x: c.x, y: c.y, w: c.w, h: c.h }, ...(c.follow === true && aspect && { follow: true }) });
-      look.used.crop = `kadraj ${aspect ?? "serbest"} (${Math.round(c.x * 100)}%, ${Math.round(c.y * 100)}% köşeli kutu)`;
+      look.used.crop = `khung ${aspect ?? "tự do"} (khung cắt góc ${Math.round(c.x * 100)}%, ${Math.round(c.y * 100)}%)`;
     }
   }
 
@@ -160,7 +160,7 @@ export function lookOf(app: Record<string, unknown> | undefined): Look {
   const j = obj(app?.jumpCut);
   if (j?.on === true) {
     look.jumpCut = { gap: num(j.gap) ? j.gap : undefined, pad: num(j.pad) ? j.pad : undefined, fillers: j.fillers !== false };
-    look.used.jumpCut = "boşluk kesme";
+    look.used.jumpCut = "cắt khoảng lặng";
   }
   return look;
 }
@@ -181,7 +181,7 @@ export interface AppLookUpdate {
   fit?: "fill" | "fit";
   backdrop?: "black" | "blur";
   cropPosition?: CropPosition;
-  /** The crop follows whoever speaks ("Kadraj konuşanı takip etsin"). */
+  /** The crop follows whoever speaks ("Khung hình theo người nói"). */
   follow?: boolean;
   mediaSize?: { width: number; height: number };
   jumpCut?: boolean;

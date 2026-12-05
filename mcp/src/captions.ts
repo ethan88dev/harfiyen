@@ -396,7 +396,7 @@ export function dubFor(
   const inSpan = t.range ? read?.filter((w) => w.end > t.range!.start && w.start < t.range!.end) : read;
   const rangeOk = span.start >= (dub.start ?? 0) - 0.05 && span.end <= dub.end + 0.05;
   if (!read || !rangeOk || (dubKey(read) !== dub.key && (!inSpan || dubKey(inSpan) !== dub.key))) {
-    notes.push("Seslendirme eski: metin, çeviri ya da seçili bölüm sonradan değişti. Altyazı seslendirmenin zamanını izlemedi; dub yeniden çalıştırılmalı.");
+    notes.push("Lồng tiếng đã cũ: văn bản, bản dịch hoặc đoạn đã chọn đã thay đổi sau đó. Phụ đề không theo thời gian của lồng tiếng; hãy chạy lại dub.");
     return { dub, words, followed: false };
   }
   if (o.followDub !== false && dub.language === o.language) return { dub, words: timeToDub(words, dub.lines, dub.clips), followed: true };
@@ -408,13 +408,13 @@ export async function renderCaptions(
   o: RenderOptions,
   progress: Progress,
 ): Promise<{ output: string; seconds: number; cuts: number; size: string; dubbed: boolean; notes: string[] }> {
-  if (!t.source) throw new Error("Video için transkriptin bir ses ya da video dosyası olmalı.");
+  if (!t.source) throw new Error("Để tạo video, transcript cần có file âm thanh hoặc video.");
   const info = await probe(t.source);
-  if (!info.hasAudio) throw new Error("Bu dosyada ses kanalı yok.");
+  if (!info.hasAudio) throw new Error("File này không có kênh âm thanh.");
   const span = t.range ?? { start: 0, end: t.duration };
   let words: Word[] = t.words;
   if (o.language === "translation") {
-    if (!t.translation) throw new Error("Bu transkriptin çevirisi yok; önce translate çalıştırılmalı.");
+    if (!t.translation) throw new Error("Transcript này chưa có bản dịch; hãy chạy translate trước.");
     words = t.translation.words;
   }
   words = labelWords(words, t.speakers);
@@ -425,15 +425,15 @@ export async function renderCaptions(
   const dub = heard.dub;
   const followed = heard.followed;
   words = heard.words;
-  if (followed && o.emphasis) notes.push("Sesle vurgula seslendirmeye hizalı altyazıda kullanılmadı: kelimelerin zamanı sesten gelmiyor.");
+  if (followed && o.emphasis) notes.push("Nhấn theo giọng không được dùng cho phụ đề căn theo lồng tiếng: thời gian của các từ không đến từ âm thanh.");
 
-  progress(0, "kesimler aranıyor");
+  progress(0, "đang tìm chỗ cắt");
   // What the dub says is not cut out, as in the app.
   const keep = dub ? dub.clips.map((c) => ({ start: c.start, end: c.start + c.seconds })) : [];
   const hasManualCuts = t.words.some((w) => w.cut === true || w.cutGap === true);
   const cuts = o.jumpCut ? await planCuts(t, o.jumpCut, keep) : hasManualCuts ? await planCuts(t, { on: false }, keep) : [];
   const parts = keptParts(span, cuts);
-  if (!parts.length) throw new Error("Kesimlerden sonra videoda bir şey kalmıyor.");
+  if (!parts.length) throw new Error("Sau khi cắt, video không còn gì.");
   const bleeps = bleepRanges(t.words).filter((r) => r.end > span.start && r.start < span.end);
   const length = keptLength(parts);
 
@@ -457,7 +457,7 @@ export async function renderCaptions(
       // The loud words are picked in file time, then carried through the jump cut as a flag.
       let marked: CaptionWord[] = words;
       if (o.emphasis && !followed) {
-        progress(0, "vurgulanacak kelimeler aranıyor");
+        progress(0, "đang tìm từ cần nhấn");
         const loud = loudWords(words, await loudnessOf(t.source, span.end));
         marked = words.map((x) => (loud.has(x) ? { ...x, loud: true as const } : x));
       }
@@ -477,7 +477,7 @@ export async function renderCaptions(
     args.push("-crf", String(o.crf), "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", length.toFixed(3), "-f", "mp4");
     mkdirSync(join(o.output, ".."), { recursive: true });
     args.push(part);
-    await ffmpeg(args, (s) => progress(Math.min(1, s / length), "video yazılıyor"));
+    await ffmpeg(args, (s) => progress(Math.min(1, s / length), "đang ghi video"));
     ok = true;
   } finally {
     rmSync(dir, { recursive: true, force: true });

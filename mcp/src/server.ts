@@ -177,7 +177,7 @@ server.registerTool(
     inputSchema: {},
   },
   async () => {
-    const ok = await probe("/dev/null").then(() => true, (e: Error) => !/çalıştırılamadı/.test(e.message));
+    const ok = await probe("/dev/null").then(() => true, (e: Error) => !/không chạy được/.test(e.message));
     const m = installed();
     return text(
       JSON.stringify(
@@ -699,7 +699,7 @@ server.registerTool(
       id: z.string(),
       mode: z.enum(["add", "remove", "reset"]).default("add"),
       ranges: z.array(CutRangeSchema).optional().describe("Các khoảng từ/thời gian cần bíp"),
-      words: z.array(z.string()).optional().describe("Bu metinlerle eşleşen her kelime (büyük/küçük harf ve Türkçe harf farkına bakmaz); birden çok kelimelik ifade de olur"),
+      words: z.array(z.string()).optional().describe("Mọi từ khớp với các văn bản này (không phân biệt chữ hoa/thường và khác biệt chữ cái tiếng Thổ Nhĩ Kỳ); có thể là cụm nhiều từ"),
       whole_word: z.boolean().default(true).describe("Với words, chỉ khớp nguyên từ (false: chỉ cần xuất hiện bên trong từ)"),
     },
   },
