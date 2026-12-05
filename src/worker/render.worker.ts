@@ -521,7 +521,7 @@ async function burnAudio(
   started: number,
 ) {
   const audio = await input.getPrimaryAudioTrack();
-  if (!audio) throw new Error("Bu dosyada ses yok.");
+  if (!audio) throw new Error(W.noAudioTrack);
   if (!(await audio.canDecode())) throw new Error(W.audioCodec(audio.codec ?? W.unknownCodec));
   const codec = await getFirstEncodableAudioCodec(["aac", "opus"], {
     numberOfChannels: audio.numberOfChannels,
