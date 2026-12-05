@@ -429,7 +429,7 @@ server.registerTool(
 server.registerTool(
   "export_project",
   {
-    title: "Harfiyen projesi olarak kaydet",
+    title: "Lưu thành project Harfiyen",
     description:
       "Ghi transcript vào một file project .harfiyen mà ứng dụng web mở được. File media không nằm trong project; khi mở project trong ứng dụng, file sẽ được gắn lại. Nếu có media, dạng sóng âm thanh và dữ liệu aura cũng được tính và thêm vào (không thêm với transcript đã chọn đoạn).",
     inputSchema: {
@@ -1550,7 +1550,7 @@ server.registerTool(
       if (tr && !t.translation) throw new Error("Transcript này chưa có bản dịch; hãy chạy translate trước.");
       const words = tr ? t.translation!.words : t.words;
       const lang = tr ? t.translation!.lang : t.lang;
-      if (!words.length) throw new Error("Okunacak metin yok.");
+      if (!words.length) throw new Error("Không có văn bản để đọc.");
       const ownAllowed = tr && lang !== t.lang && !!t.source;
       const { voice, note } = voiceOf(a, lang, ownAllowed);
       const allLines = dubLines(words, dubBySentence(lang, t.lang));
@@ -1623,7 +1623,7 @@ server.registerTool(
     inputSchema: {
       output: z.string().describe("Đường dẫn file .wav sẽ ghi"),
       text: z.string().optional(),
-      lang: z.enum(MT_CODES).default("tr").describe("Okunacak dil: tr, en, de, fr, es, ru"),
+      lang: z.enum(MT_CODES).default("tr").describe("Ngôn ngữ đọc: tr, en, de, fr, es, ru"),
       ...VoiceShape,
       background: Background,
     },
@@ -1643,12 +1643,12 @@ server.registerTool(
 server.registerTool(
   "speak_text",
   {
-    title: "Metin seslendir",
+    title: "Đọc văn bản",
     description:
       "Đọc văn bản được viết hoặc dán bằng giọng nhân tạo, không cần file. Mỗi câu hoặc dòng được đọc riêng; các từ được đặt vào một transcript theo thời gian của giọng đọc (file WAV trở thành media của transcript đó). Với transcript này, render_captions tạo video có phụ đề, nền tối và lồng tiếng. Nếu truyền output thì WAV cũng được ghi vào đó.",
     inputSchema: {
       text: z.string().min(1),
-      lang: z.enum(MT_CODES).default("tr").describe("Okunacak dil: tr, en, de, fr, es, ru"),
+      lang: z.enum(MT_CODES).default("tr").describe("Ngôn ngữ đọc: tr, en, de, fr, es, ru"),
       name: z.string().optional(),
       output: z.string().optional().describe("Đường dẫn ghi thêm file WAV"),
       ...VoiceShape,
@@ -1659,7 +1659,7 @@ server.registerTool(
     heavy("speak_text", extra as unknown as Extra, a.background, async (report) => {
       const { voice, note } = voiceOf(a, a.lang as VoiceLang);
       const words = wordsFromText(a.text);
-      if (!words.length) throw new Error("Okunacak metin yok.");
+      if (!words.length) throw new Error("Không có văn bản để đọc.");
       const lines = dubLines(words, dubBySentence(a.lang, a.lang));
       // No media clock: lines follow one another.
       const { clips } = await placeLines(lines, 0, 0, voice, report);
