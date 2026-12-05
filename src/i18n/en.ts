@@ -1,6 +1,6 @@
-// The interface's strings in English. Checked against tr.ts: every entry, with the same parameters.
+// The interface's strings in English. Checked against vi.ts: every entry, with the same parameters.
 
-import type { Messages } from "./tr";
+import type { Messages } from "./vi";
 
 const names = new Intl.DisplayNames(["en"], { type: "language" });
 const lang = (code: string) => names.of(code) ?? code;

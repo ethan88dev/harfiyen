@@ -4,7 +4,7 @@ import { setThemeChoice, useThemeChoice, type Theme, type ThemeChoice } from "..
 import { IconCheck } from "./icons";
 import { Hint } from "./ui";
 
-// Settings → Görünüm: the colour theme, picked from small previews of the app, and the interface language.
+// Settings → Giao diện: the colour theme, picked from small previews of the app, and the interface language.
 
 const HEADING = "m-0 text-[11px] font-semibold tracking-[0.05em] text-fg-3 uppercase";
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-cini focus-visible:ring-offset-2 focus-visible:ring-offset-pane";
@@ -72,7 +72,7 @@ const THEMES: { value: ThemeChoice; label: string; preview: ReactNode }[] = [
 /** The languages are named in themselves, so each can be found whatever the interface is in. */
 const LOCALES: { value: LocaleChoice; label: string }[] = [
   { value: "system", label: T.appearance.languageSystem },
-  { value: "tr", label: "Türkçe" },
+  { value: "vi", label: "Tiếng Việt" },
   { value: "en", label: "English" },
 ];
 

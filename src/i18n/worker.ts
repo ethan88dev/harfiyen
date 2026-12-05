@@ -5,43 +5,43 @@
 
 export const LOCALE_MESSAGE = "harfiyen:locale";
 
-const tr = {
-  noWebGpu: "Bu tarayıcı WebGPU desteklemiyor.",
-  noGpuAdapter: "WebGPU açık ama uygun bir GPU bulunamadı.",
-  noGpuForWebGpu: "WebGPU için uygun bir GPU bulunamadı.",
-  noModelJson: "model.json bulunamadı. Önce `npm run models` çalıştırılmalı.",
-  gpuSession: "WebGPU oturumu açılamadı.",
+const vi = {
+  noWebGpu: "Trình duyệt này không hỗ trợ WebGPU.",
+  noGpuAdapter: "WebGPU đang bật nhưng không tìm thấy GPU phù hợp.",
+  noGpuForWebGpu: "Không tìm thấy GPU phù hợp cho WebGPU.",
+  noModelJson: "Không tìm thấy model.json. Hãy chạy `npm run models` trước.",
+  gpuSession: "Không mở được phiên WebGPU.",
   needsGpu: (model: string, reason: string | null) =>
-    reason ? `${model} ekran kartı gerektirir. ${reason}` : `${model} işlemcide (WASM) çalışmaz, ekran kartı gerekir.`,
-  noF16: (model: string) => `Bu ekran kartı ${model} için gereken 16 bit hesaplamayı (shader-f16) desteklemiyor.`,
-  noPunctModel: "Noktalama modeli bulunamadı. `npm run models` çalıştırılmalı.",
-  noMtModel: "Çeviri modeli bulunamadı. Önce `npm run models` çalıştırılmalı.",
-  noSpeakerModel: "Konuşmacı modeli bulunamadı. Önce `npm run models` çalıştırılmalı.",
-  noFaceModel: "Yüz modeli bulunamadı. Önce `npm run models` çalıştırılmalı.",
-  noTtsModel: "Seslendirme modeli bulunamadı. Önce `npm run models` çalıştırılmalı.",
-  gpuFailedTranscribing: "Ekran kartı (WebGPU) yazıya dökme sırasında hata verdi.",
-  unknownFormat: "Dosya biçimi tanınmadı.",
-  noAudioTrack: "Bu dosyada ses kanalı yok.",
-  noVideoTrack: "Bu dosyada görüntü yok.",
-  unknownCodec: "bilinmiyor",
-  audioCodec: (codec: string) => `Sesin kodlaması (${codec}) bu tarayıcıda çözülemiyor.`,
-  videoCodec: (codec: string) => `Videonun kodlaması (${codec}) bu tarayıcıda çözülemiyor.`,
-  alignNeedsWhisper: "Sesle ince ayar yalnızca Whisper ile çalışır; model olarak Whisper'ı seç.",
-  cannotConvert: (why: string) => `Bu video dönüştürülemiyor (${why}).`,
-  noAudioEncoder: "Bu tarayıcı MP4 için ses kodlayamıyor (AAC veya Opus gerekli).",
+    reason ? `${model} cần GPU. ${reason}` : `${model} không chạy trên CPU (WASM), cần GPU.`,
+  noF16: (model: string) => `GPU này không hỗ trợ phép tính 16 bit (shader-f16) mà ${model} cần.`,
+  noPunctModel: "Không tìm thấy model dấu câu. Hãy chạy `npm run models`.",
+  noMtModel: "Không tìm thấy model dịch. Hãy chạy `npm run models` trước.",
+  noSpeakerModel: "Không tìm thấy model người nói. Hãy chạy `npm run models` trước.",
+  noFaceModel: "Không tìm thấy model khuôn mặt. Hãy chạy `npm run models` trước.",
+  noTtsModel: "Không tìm thấy model lồng tiếng. Hãy chạy `npm run models` trước.",
+  gpuFailedTranscribing: "GPU (WebGPU) gặp lỗi khi đang chuyển thành văn bản.",
+  unknownFormat: "Không nhận ra định dạng file.",
+  noAudioTrack: "File này không có kênh âm thanh.",
+  noVideoTrack: "File này không có hình.",
+  unknownCodec: "không rõ",
+  audioCodec: (codec: string) => `Trình duyệt này không giải mã được codec âm thanh (${codec}).`,
+  videoCodec: (codec: string) => `Trình duyệt này không giải mã được codec video (${codec}).`,
+  alignNeedsWhisper: "Tinh chỉnh theo âm thanh chỉ chạy với Whisper; hãy chọn Whisper làm model.",
+  cannotConvert: (why: string) => `Không chuyển đổi được video này (${why}).`,
+  noAudioEncoder: "Trình duyệt này không mã hóa được âm thanh cho MP4 (cần AAC hoặc Opus).",
   // The model store.
-  wrongSize: (got: number, expected: number) => `${got} bayt geldi, ${expected} bekleniyordu`,
-  gotWebPage: "model yerine bir web sayfası geldi",
-  notOnnx: "dosya bir ONNX modeli değil",
+  wrongSize: (got: number, expected: number) => `nhận được ${got} byte, cần ${expected}`,
+  gotWebPage: "nhận được một trang web thay vì model",
+  notOnnx: "file không phải model ONNX",
   offline:
-    "İnternet bağlantısı yok (veya sunucuya ulaşılamıyor) ve bu model henüz indirilmemiş. Modeller bir kez indirildikten sonra çevrimdışı çalışır.",
-  noSpace: "Tarayıcıda yer kalmadı.",
-  cutShort: (file: string) => `${file} yarıda kesildi; yeniden denenince kaldığı yerden devam eder.`,
-  downloadFailed: (file: string, why: string) => `${file} indirilemedi: ${why}.`,
-  noStorage: "Bu tarayıcı dosya saklamaya izin vermiyor.",
+    "Không có kết nối internet (hoặc không kết nối được server) và model này chưa được tải về. Sau khi tải về một lần, các model chạy được offline.",
+  noSpace: "Trình duyệt đã hết dung lượng lưu trữ.",
+  cutShort: (file: string) => `${file} bị tải dở; thử lại sẽ tiếp tục từ chỗ dừng.`,
+  downloadFailed: (file: string, why: string) => `Không tải được ${file}: ${why}.`,
+  noStorage: "Trình duyệt này không cho phép lưu file.",
 };
 
-export type WorkerMessages = typeof tr;
+export type WorkerMessages = typeof vi;
 
 const en: WorkerMessages = {
   noWebGpu: "This browser does not support WebGPU.",
@@ -78,13 +78,13 @@ const en: WorkerMessages = {
   noStorage: "This browser does not allow storing files.",
 };
 
-const DICTS = { tr, en };
+const DICTS = { vi, en };
 
-function fromNavigator(): "tr" | "en" {
-  if (typeof navigator === "undefined") return "tr";
+function fromNavigator(): "vi" | "en" {
+  if (typeof navigator === "undefined") return "vi";
   for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) {
     const base = l?.toLowerCase().split("-")[0];
-    if (base === "tr" || base === "en") return base;
+    if (base === "vi" || base === "en") return base;
   }
   return "en";
 }
@@ -92,7 +92,7 @@ function fromNavigator(): "tr" | "en" {
 /** The workers' messages, in the interface language. */
 export let W: WorkerMessages = DICTS[fromNavigator()];
 
-export function setWorkerLocale(locale: "tr" | "en") {
+export function setWorkerLocale(locale: "vi" | "en") {
   W = DICTS[locale];
 }
 
@@ -102,6 +102,6 @@ if (typeof WorkerGlobalScope !== "undefined") {
   self.addEventListener("message", (ev: MessageEvent) => {
     if (ev.data?.type !== LOCALE_MESSAGE) return;
     ev.stopImmediatePropagation();
-    if (ev.data.locale === "tr" || ev.data.locale === "en") setWorkerLocale(ev.data.locale);
+    if (ev.data.locale === "vi" || ev.data.locale === "en") setWorkerLocale(ev.data.locale);
   });
 }
