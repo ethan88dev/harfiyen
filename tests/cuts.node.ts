@@ -42,19 +42,19 @@ const words: Word[] = [
 const span = { start: 0, end: 8 };
 const jc = { ...DEFAULT_JUMP_CUT, on: true, gap: 0.6, pad: 0.15 };
 
-check("dolgu sesleri", isFiller("Iıı,") && isFiller("eee") && isFiller("hmm") && !isFiller("e") && !isFiller("bir"));
+check("filler sounds", isFiller("Iıı,") && isFiller("eee") && isFiller("hmm") && !isFiller("e") && !isFiller("bir"));
 
 {
   const cuts = findCuts(words, span, jc, new Float32Array(0));
   check(
-    "ses düzeyi olmadan: baş, uzun ara, dolgu ve son kesilir, kısa ara kalır",
+    "without levels: start, long gaps, fillers and end are cut, short gaps stay",
     show(cuts) === "0.00-0.85 3.15-4.85 6.15-8.00",
     show(cuts),
   );
 }
 {
   const cuts = findCuts(words, span, { ...jc, fillers: false }, new Float32Array(0));
-  check("dolgu kapalı: ııı konuşma sayılır", show(cuts) === "0.00-0.85 3.15-4.85 6.75-8.00", show(cuts));
+  check("fillers off: ııı counts as speech", show(cuts) === "0.00-0.85 3.15-4.85 6.75-8.00", show(cuts));
 }
 {
   // Loud where the three words are, and a cough at 4.0-4.3 the transcript does not have.
@@ -65,13 +65,13 @@ check("dolgu sesleri", isFiller("Iıı,") && isFiller("eee") && isFiller("hmm") 
   // The last word trails off past its end.
   sound(6, 6.4);
   const cuts = findCuts(words.slice(0, 3), span, jc, loud);
-  check("yazıda olmayan ses kalır, uzayan son kelime kırpılmaz", show(cuts) === "0.00-0.85 3.15-3.85 4.45-4.85 6.55-8.00", show(cuts));
+  check("sound not in the text stays, a drawn-out last word is not clipped", show(cuts) === "0.00-0.85 3.15-3.85 4.45-4.85 6.55-8.00", show(cuts));
 }
-check("kelime yoksa kesim yok", findCuts([], span, jc, new Float32Array(0)).length === 0);
+check("no words, no cuts", findCuts([], span, jc, new Float32Array(0)).length === 0);
 {
   const dub = [{ start: 3.2, end: 4.6 }];
   const cuts = findCuts(words, span, jc, new Float32Array(0), dub);
-  check("seslendirme cümlesi kesilmez", !cuts.some((c) => c.end > 3.2 && c.start < 4.6), show(cuts));
+  check("a dubbed sentence is not cut", !cuts.some((c) => c.end > 3.2 && c.start < 4.6), show(cuts));
 }
 
 {
@@ -80,11 +80,11 @@ check("kelime yoksa kesim yok", findCuts([], span, jc, new Float32Array(0)).leng
     { start: 3, end: 5 },
   ];
   const parts = keptParts(span, cuts);
-  check("kalan parçalar", show(parts) === "1.00-3.00 5.00-8.00" && parts[1].at === 2, show(parts));
-  check("çıktı süresi", keptLength(parts) === 5);
-  check("dosya → çıktı", near(toOutput(2, parts), 1) && near(toOutput(5.5, parts), 2.5) && near(toOutput(0.5, parts), 0));
-  check("kesimin içi kesimin yeri", near(toOutput(4, parts), 2));
-  check("çıktı → dosya", near(toFile(1, parts), 2) && near(toFile(2.5, parts), 5.5) && near(toFile(0, parts), 1));
+  check("remaining parts", show(parts) === "1.00-3.00 5.00-8.00" && parts[1].at === 2, show(parts));
+  check("output length", keptLength(parts) === 5);
+  check("file → output", near(toOutput(2, parts), 1) && near(toOutput(5.5, parts), 2.5) && near(toOutput(0.5, parts), 0));
+  check("inside a cut maps to the cut's place", near(toOutput(4, parts), 2));
+  check("output → file", near(toFile(1, parts), 2) && near(toFile(2.5, parts), 5.5) && near(toFile(0, parts), 1));
   const out = wordsThrough(
     [
       { text: "a", start: 1.5, end: 2.5 },
@@ -94,50 +94,50 @@ check("kelime yoksa kesim yok", findCuts([], span, jc, new Float32Array(0)).leng
     span,
     cuts,
   );
-  check("kelimeler çıktı zamanında, kesimdekiler düşer", show(out) === "0.50-1.50 1.80-2.40", show(out));
+  check("words in output time, those in a cut dropped", show(out) === "0.50-1.50 1.80-2.40", show(out));
 }
 {
   const parts = keptParts({ start: 2, end: 6 }, []);
-  check("kesimsiz: bölümün tamamı", show(parts) === "2.00-6.00" && near(toOutput(3, parts), 1));
+  check("no cuts: the whole section", show(parts) === "2.00-6.00" && near(toOutput(3, parts), 1));
 }
 {
-  // Metinden kurgu: global jumpCut kapalıyken kelime ve cümle silme, geri alma, sessizlik kısaltma ve dolgu silme.
+  // Editing from the text with the global jumpCut off: deleting words and sentences, undoing, trimming silences and deleting fillers.
   const offJc = { ...DEFAULT_JUMP_CUT, on: false, gap: 0.6, pad: 0.15 };
   const w1 = toggleWordsCut(words, [1], offJc);
-  check("kelime silme: dizi korunur, üstü çizilir", w1.length === 4 && w1[1].cut === true);
+  check("deleting a word: the array is kept, the word struck through", w1.length === 4 && w1[1].cut === true);
   const cuts1 = findCuts(w1, span, offJc, new Float32Array(0));
-  check("kelime silme: yalnız silinen kelime kesilir", show(cuts1) === "2.30-3.00", show(cuts1));
+  check("deleting a word: only that word is cut", show(cuts1) === "2.30-3.00", show(cuts1));
   const w1Back = toggleWordsCut(w1, [1], offJc);
-  check("silinen kelimeye tekrar tıklayınca geri gelir", w1Back[1].cut === undefined && findCuts(w1Back, span, offJc, new Float32Array(0)).length === 0);
+  check("clicking a deleted word again brings it back", w1Back[1].cut === undefined && findCuts(w1Back, span, offJc, new Float32Array(0)).length === 0);
 
-  // Ardışık silinen kelimeler tek kesimde birleşir.
+  // Consecutive deleted words merge into one cut.
   const wMulti = toggleWordsCut(words, [0, 1], offJc);
   const cutsMulti = findCuts(wMulti, span, offJc, new Float32Array(0));
-  check("ardışık silinen kelimeler birleşir", show(cutsMulti) === "1.00-3.00", show(cutsMulti));
+  check("consecutive deleted words merge", show(cutsMulti) === "1.00-3.00", show(cutsMulti));
 
-  // Tek tıkla sessizlik kısaltma (words[2] öncesi 3.0-5.0 arası 2.0 sn sessizlik).
+  // One-click silence trimming (a 2.0 s silence from 3.0 to 5.0 before words[2]).
   const wGap = toggleGapCut(words, 2, offJc);
   const cutsGap = findCuts(wGap, span, offJc, new Float32Array(0));
-  check("tek tıkla sessizlik kısaltma", show(cutsGap) === "3.15-4.85", show(cutsGap));
+  check("one-click silence trimming", show(cutsGap) === "3.15-4.85", show(cutsGap));
 
-  // Tüm dolguları tek tıkla silme ve geri alma.
+  // Deleting every filler in one click, and undoing it.
   const wFillers = toggleAllFillers(words, offJc);
   const cutsFillers = findCuts(wFillers, span, offJc, new Float32Array(0));
-  check("tüm dolguları tek tıkla silme", wFillers[3].cut === true && show(cutsFillers) === "6.20-6.60", show(cutsFillers));
+  check("deleting every filler in one click", wFillers[3].cut === true && show(cutsFillers) === "6.20-6.60", show(cutsFillers));
   const wRestored = restoreAllCuts( toggleAllGaps(wFillers, offJc, 0) );
-  check("tüm el kesimlerini sıfırlama", !wRestored.some((w) => w.cut !== undefined || w.cutGap !== undefined));
+  check("resetting every manual cut", !wRestored.some((w) => w.cut !== undefined || w.cutGap !== undefined));
 
-  // Kelime sınırını en yakın sessizliğe kaydırma (snapToQuiet).
+  // Moving a word boundary to the nearest silence (snapToQuiet).
   const loud = new Float32Array(8 * BAND_RATE).fill(-4);
-  // 1.93 sn civarında (frame 96) sessizlik çukuru (-18 dB).
+  // A quiet dip (-18 dB) around 1.93 s (frame 96).
   loud[96] = -18;
   const snapped = snapToQuiet(loud, 2.0, 1.88, 2.04);
-  check("kelime sınırı en yakın sessizliğe kayar", near(snapped, (96 + 0.5) / BAND_RATE), String(snapped));
+  check("a word boundary moves to the nearest silence", near(snapped, (96 + 0.5) / BAND_RATE), String(snapped));
 
-  // Altyazı çıktısında silinen kelimeler düşer, kalanlar senkron kalır.
+  // Deleted words drop out of the caption output; the rest stay in sync.
   const keptWordList = wordsOutside(w1, cuts1);
   const syncedWords = wordsThrough(w1, span, cuts1);
-  check("altyazıda silinen kelime görünmez ve zamanlar senkron kayar", keptWordList.length === 3 && near(syncedWords[1].start, 4.3), show(syncedWords));
+  check("a deleted word is not in the captions and times shift in sync", keptWordList.length === 3 && near(syncedWords[1].start, 4.3), show(syncedWords));
 }
 
 if (failed) {

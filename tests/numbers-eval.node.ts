@@ -164,12 +164,12 @@ for (const min of [10, 1]) {
   }
 
   const pct = (a: number, b: number) => (b ? ((100 * a) / b).toFixed(1) + "%" : "-");
-  console.log(`\n== eşik ${min}: ${data.articles.length} makale, ${paragraphs} paragraf; birebir aynı paragraf: ${pct(same, paragraphs)}`);
-  console.log(`değer doğru       ${pct(valueHit, valueCount).padStart(6)}  (${valueHit} / ${valueCount})`);
-  console.log(`yazım da aynı     ${pct(hit, refCount).padStart(6)}  (${hit} / ${refCount})`);
-  console.log(`tarih (gün + ay)  ${pct(dateHit, dates).padStart(6)}  (${dateHit} / ${dates})`);
+  console.log(`\n== threshold ${min}: ${data.articles.length} articles, ${paragraphs} paragraphs; identical paragraphs: ${pct(same, paragraphs)}`);
+  console.log(`value right       ${pct(valueHit, valueCount).padStart(6)}  (${valueHit} / ${valueCount})`);
+  console.log(`spelling too      ${pct(hit, refCount).padStart(6)}  (${hit} / ${refCount})`);
+  console.log(`date (day + month)${pct(dateHit, dates).padStart(6)}  (${dateHit} / ${dates})`);
   for (const [k, [a, b]] of Object.entries(byKind)) console.log(`  ${k.padEnd(16)} ${pct(a, b).padStart(6)}  (${a} / ${b})`);
-  console.log(`fazladan    ${extra.length} sayı (metinde sözcükle yazılmış ya da yanlış çevrilmiş)`);
+  console.log(`extra       ${extra.length} numbers (written in words in the text, or converted wrongly)`);
   const show = (title: string, list: string[]) => {
     if (!list.length) return;
     const n = showAll ? list.length : 10;
