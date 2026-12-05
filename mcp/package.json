@@ -6,7 +6,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/ozcancelik/harfiyen.git", "directory": "mcp" },
   "keywords": ["mcp", "transcription", "subtitles", "captions", "whisper", "turkish"],
   "type": "module",
-  "description": "Harfiyen'in motorlarını MCP aracı olarak sunar: yazıya döküm, çeviri, konuşmacı ayırma, altyazılı video.",
+  "description": "Cung cấp các engine của Harfiyen dưới dạng tool MCP: chuyển giọng nói thành văn bản, dịch, tách người nói, video có phụ đề.",
   "bin": {
     "harfiyen-mcp": "dist/server.js"
   },
