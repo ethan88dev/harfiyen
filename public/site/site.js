@@ -20,7 +20,7 @@
       var s = localStorage.getItem(KEY);
       if (s === "en" || s === "vi") return s;
     } catch (e) {}
-    return /^vi\b/i.test(navigator.language || "") ? "vi" : "en";
+    return "vi";
   };
   var titles = { vi: document.title, en: "" };
   var apply = function (lang) {
