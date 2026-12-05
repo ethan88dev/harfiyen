@@ -508,7 +508,7 @@ def prepare_formatter(src: Path) -> None:
 
 WHISPER_OUT = ROOT / "public" / "models" / "whisper-large-v3-turbo"
 # Two choices in the app: fp16 encoder with q4f16 decoder ("Whisper Turbo"),
-# and q4f16 for both ("Whisper Turbo Hafif"); they share the decoder. The *_timestamped export also
+# and q4f16 for both ("Whisper Turbo Lite"); they share the decoder. The *_timestamped export also
 # returns cross-attention, which word timestamps need.
 WHISPER_FILES = [
     "encoder_model_fp16.onnx",
