@@ -32,11 +32,11 @@ export function systemLocale(): Locale {
 function loadChoice(): LocaleChoice {
   try {
     const saved = localStorage.getItem(KEY);
-    if (saved === "vi" || saved === "en") return saved;
+    if (saved === "vi" || saved === "en" || saved === "system") return saved;
   } catch {
-    // Unreadable: the browser's.
+    // Unreadable: Vietnamese.
   }
-  return "system";
+  return "vi";
 }
 
 /** Outside a browser (the tests, the MCP server) the app's own language stays Vietnamese. */
@@ -55,8 +55,7 @@ if (inBrowser) {
 /** Saves the choice and reloads, so every string (module constants too) is read again in the new language. */
 export function setLocaleChoice(next: LocaleChoice) {
   try {
-    if (next === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, next);
+    localStorage.setItem(KEY, next);
   } catch {
     // Not remembered: nothing to reload into.
     return;
