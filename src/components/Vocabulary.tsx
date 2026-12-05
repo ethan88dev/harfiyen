@@ -4,8 +4,8 @@ import { IconTrash } from "./icons";
 import { Button, Hint, IconButton, LinkButton, Section, SectionActions } from "./ui";
 import { T } from "../i18n";
 
-// "Özel kelimeler": the words the models do not know. The same editor serves the project's list (in the
-// inspector's transcription tab) and the user's own (Settings → Sözlüğüm); src/lib/vocabulary.ts uses them.
+// "Từ riêng": the words the models do not know. The same editor serves the project's list (in the
+// inspector's transcription tab) and the user's own (Settings → Từ điển của tôi); src/lib/vocabulary.ts uses them.
 
 const FIELD =
   "h-7 min-w-0 rounded-ui-sm border border-line bg-bg px-2 text-[12.5px] text-fg outline-none placeholder:text-fg-3 focus:border-cini";
@@ -123,7 +123,7 @@ export function WordsSection({
   );
 }
 
-/** Settings → Sözlüğüm: the user's own words, for every project. */
+/** Settings → Từ điển của tôi: the user's own words, for every project. */
 export function MyWordsSettings() {
   const mine = useMyTerms();
   return (

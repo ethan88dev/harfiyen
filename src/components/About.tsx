@@ -1,4 +1,4 @@
-// Settings → Hakkında: what the app is, its version and where to go next.
+// Settings → Giới thiệu: what the app is, its version and where to go next.
 
 import { T } from "../i18n";
 

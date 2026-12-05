@@ -1,4 +1,4 @@
-// A crop that follows the faces ("Kadraj konuşanı takip etsin"): the slice of a landscape picture kept for a
+// A crop that follows the faces ("Khung hình theo người nói"): the slice of a landscape picture kept for a
 // vertical video moves to whoever is speaking. Which face is whose voice comes from how much each mouth moves
 // during each speaker's turns (mouth.ts), unless the user said. With no speakers told apart, each moment of speech
 // goes to the face whose mouth moves most around it, each mouth measured against its own usual (a face near the

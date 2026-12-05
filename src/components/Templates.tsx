@@ -20,8 +20,8 @@ import { IconCheck, IconEdit, IconTrash } from "./icons";
 import { Button, Hint, IconButton, LinkButton, Row, RowLabel, Section, SectionActions, Switch } from "./ui";
 import { T } from "../i18n";
 
-// Templates (src/lib/templates.ts): the Şablon section at the top of the Altyazı tab puts one on the open
-// project or saves the project's settings as one; Settings → Şablonlarım names, deletes and picks the default.
+// Templates (src/lib/templates.ts): the Template section at the top of the Phụ đề tab puts one on the open
+// project or saves the project's settings as one; Settings → Template của tôi names, deletes and picks the default.
 
 const FIELD =
   "h-7 min-w-0 rounded-ui-sm border border-line bg-bg px-2 text-[12.5px] text-fg outline-none placeholder:text-fg-3 focus:border-cini";
@@ -34,7 +34,7 @@ export interface TemplateParts {
   jumpCut: JumpCut;
 }
 
-/** What a template holds, in a line: "Karaoke, Inter · 9:16 Doldur · Sessizlikler atılır". */
+/** What a template holds, in a line: "Karaoke, Inter · 9:16 Lấp đầy · Bỏ khoảng lặng". */
 function summary(t: Template): string {
   const parts: string[] = [];
   if (t.look) parts.push(`${T.presets[presetById(t.look.preset).id].label}, ${fontById(t.look.font).label}`);
@@ -158,7 +158,7 @@ function SaveForm({ parts, onSaved, onCancel }: { parts: TemplateParts; onSaved:
   );
 }
 
-/** Altyazı → Şablon: the user's templates, one click puts one on the project; and saving this project as one. */
+/** Phụ đề → Template: the user's templates, one click puts one on the project; and saving this project as one. */
 export function TemplateSection({
   current,
   parts,
@@ -186,7 +186,7 @@ export function TemplateSection({
   const { armed, press, disarm } = useArmed();
   const chosen = list.find((t) => t.id === current) ?? null;
 
-  // "Güncellendi" shows for a moment.
+  // "Đã cập nhật" shows for a moment.
   useEffect(() => {
     if (!updated) return;
     const id = setTimeout(() => setUpdated(false), 2500);
@@ -362,7 +362,7 @@ function TemplateRow({ t, isDefault }: { t: Template; isDefault: boolean }) {
   );
 }
 
-/** Settings → Şablonlarım. */
+/** Settings → Template của tôi. */
 export function MyTemplatesSettings() {
   const { list, defaultId } = useTemplates();
   useUserFonts(); // The summaries name added fonts once they are read.

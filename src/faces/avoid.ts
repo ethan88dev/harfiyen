@@ -1,4 +1,4 @@
-// Keeping captions off faces ("Yüzlerden uzak tut"). The faces are first put on the frame (the crop or the fitted
+// Keeping captions off faces ("Tránh khuôn mặt"). The faces are first put on the frame (the crop or the fitted
 // picture moves and scales them); then each caption line, before it shows, looks at where the faces are for as long
 // as it stays up, and moves up or down as little as it takes to cover none of them, or as little of them as it can.
 // One place per line, so a caption never jumps while it is read. A slight touch (a chin, hair) does not move it, and

@@ -104,7 +104,7 @@ export function SceneStudio({
   /** The project's ground, behind the kinetic cards. */
   ground?: GroundPreview;
   onChange: (s: CaptionSettings) => void;
-  /** Opens the Altyazı tab. */
+  /** Opens the Phụ đề tab. */
   onCaptions: () => void;
   /** The project has a picture: the kinetic stage goes over it, not over an aura. */
   video?: boolean;

@@ -484,7 +484,7 @@ export function Transcript({
   onClearBleeps,
   cutSummary,
 }: Props) {
-  // The playhead for "Şu an" buttons, without re-rendering rows as it moves.
+  // The playhead for "Bây giờ" buttons, without re-rendering rows as it moves.
   const timeRef = useRef(time);
   timeRef.current = time;
   const now = useCallback(() => timeRef.current, []);

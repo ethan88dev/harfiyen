@@ -2210,7 +2210,7 @@ export function App() {
             onResetBurn={burner.reset}
           />
         )}
-        {/* Phones fold the model, provider and settings into "⋯"; GitHub is in Ayarlar → Hakkında. */}
+        {/* Phones fold the model, provider and settings into "⋯"; GitHub is in Cài đặt → Giới thiệu. */}
         <div className="max-[480px]:hidden">
           <ModelMenu {...modelProps} />
         </div>

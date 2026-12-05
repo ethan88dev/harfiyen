@@ -1,4 +1,4 @@
-// "Şablonlarım": a caption look, a frame and a jump cut the user saved under a name, to start every new project
+// "Template của tôi": a caption look, a frame and a jump cut the user saved under a name, to start every new project
 // with (the default one) or to put on the open project. A template is a copy: changing it later does not
 // change the projects made with it. Kept in this browser (localStorage), like the user's own words.
 //

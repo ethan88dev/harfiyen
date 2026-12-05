@@ -67,7 +67,7 @@ export interface Project {
   jumpCut?: JumpCut;
   /** Where the faces of the video are; missing when they were never looked for. */
   faces?: Faces;
-  /** The words of this project the models do not know ("Özel kelimeler"); missing when there are none. */
+  /** The words of this project the models do not know ("Từ riêng"); missing when there are none. */
   terms?: Term[];
   media: MediaInfo | null;
   storage: MediaStorage;

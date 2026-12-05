@@ -66,7 +66,7 @@ function show(href: string | null, title: string | null) {
  * Shows a job's progress on the browser tab (a ring in the favicon and the
  * percent in the title), so it can be followed from another tab. `percent` is
  * 0-100 while running and `null` otherwise; a job that ends while the tab is
- * hidden leaves a tick and "Hazır" until the tab is looked at again.
+ * hidden leaves a tick and "Sẵn sàng" until the tab is looked at again.
  */
 export function useTabProgress(percent: number | null) {
   const whole = percent === null ? null : Math.min(100, Math.max(0, Math.floor(percent)));

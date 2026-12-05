@@ -108,7 +108,7 @@ export function AlignBar({
   const units = useMemo(() => (count ? textUnits(text, lines) : []), [text, lines, count]);
   const tapBox = useRef<HTMLDivElement>(null);
 
-  /** Runs a callback with "busy" on; a long text takes a moment, so "Hizalanıyor…" shows first. */
+  /** Runs a callback with "busy" on; a long text takes a moment, so "Đang căn…" shows first. */
   const run = (job: () => Promise<string | null>) => {
     setBusy(true);
     setError(null);

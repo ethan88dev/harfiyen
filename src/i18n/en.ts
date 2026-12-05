@@ -735,9 +735,9 @@ export const en: Messages = {
   },
   inspector: {
     numbersRule: "By the rules",
-    numbersRuleSample: "Saat 15.30'da 15 kişi geldi, üç kişi kaldı.",
+    numbersRuleSample: "At 15.30, 15 people came and three stayed.",
     numbersAll: "All as digits",
-    numbersAllSample: "Saat 15.30'da 15 kişi geldi, 3 kişi kaldı.",
+    numbersAllSample: "At 15.30, 15 people came and 3 stayed.",
     numbersKeep: "Leave as is",
     numbersKeepSample: "Numbers are left alone. The previous change can be undone with ⌘Z.",
     transcribe: "Transcribe",

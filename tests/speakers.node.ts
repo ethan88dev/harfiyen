@@ -38,7 +38,7 @@ check("turns from labels", same(sp.turns, [
   { start: 3, end: 4.5, speaker: 1 },
   { start: 5, end: 6, speaker: 0 },
 ]), JSON.stringify(sp.turns));
-check("default names", same(sp.names, ["Konuşmacı 1", "Konuşmacı 2"]));
+check("default names", same(sp.names, ["Người nói 1", "Người nói 2"]));
 check("speaker in a gap goes to the nearer turn", speakerAt(sp.turns, 2.7) === 0 && speakerAt(sp.turns, 2.95) === 1);
 check("speaker before the first and after the last turn", speakerAt(sp.turns, -1) === 0 && speakerAt(sp.turns, 9) === 0);
 
@@ -64,7 +64,7 @@ check("a line given to the other speaker joins their turn", same(moved.turns, [
   { start: 3, end: 6, speaker: 1 },
 ]), JSON.stringify(moved.turns));
 const added = assign(sp, 1.8, 2.6, 2);
-check("a new speaker for part of a turn", same(added.names, ["Konuşmacı 1", "Konuşmacı 2", "Konuşmacı 3"]) && same(added.turns, [
+check("a new speaker for part of a turn", same(added.names, ["Người nói 1", "Người nói 2", "Người nói 3"]) && same(added.turns, [
   { start: 0, end: 1.8, speaker: 0 },
   { start: 1.8, end: 2.6, speaker: 2 },
   { start: 3, end: 4.5, speaker: 1 },
@@ -72,9 +72,9 @@ check("a new speaker for part of a turn", same(added.names, ["Konuşmacı 1", "K
 ]), JSON.stringify(added));
 const renamed = rename(sp, 1, "  Ayşe ");
 check("rename trims", renamed.names[1] === "Ayşe");
-check("an empty name is the default", rename(renamed, 1, " ").names[1] === "Konuşmacı 2");
+check("an empty name is the default", rename(renamed, 1, " ").names[1] === "Người nói 2");
 const merged = merge(rename(added, 1, "Ayşe"), 0, 1);
-check("merge drops a speaker and renumbers", same(merged.names, ["Ayşe", "Konuşmacı 2"]) && same(merged.turns, [
+check("merge drops a speaker and renumbers", same(merged.names, ["Ayşe", "Người nói 2"]) && same(merged.turns, [
   { start: 0, end: 1.8, speaker: 0 },
   { start: 1.8, end: 2.6, speaker: 1 },
   { start: 3, end: 6, speaker: 0 },

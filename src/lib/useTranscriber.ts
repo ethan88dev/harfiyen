@@ -18,7 +18,7 @@ export type EngineState =
   | { phase: "ready"; provider: "webgpu" | "wasm"; gpu: string | null; fallbackReason: string | null }
   | { phase: "error"; message: string };
 
-/** `idle`: a file is open but not transcribed yet (it waits for "Yazıya dök"). */
+/** `idle`: a file is open but not transcribed yet (it waits for "Chuyển thành văn bản"). */
 export type JobStatus = "idle" | "running" | "done" | "cancelled" | "error";
 
 /** A stretch of the file in seconds. */
@@ -366,7 +366,7 @@ export function useTranscriber() {
   const open = useCallback(
     (file: File, options: DecodeOptions) => {
       stopOthers();
-      // The model loads meanwhile, so "Yazıya dök" starts at once.
+      // The model loads meanwhile, so "Chuyển thành văn bản" starts at once.
       prepare();
       const j: Job = {
         id: nextId.current++,
@@ -463,7 +463,7 @@ export function useTranscriber() {
       const { stoppedAt, ...rest } = p;
       // Only a sane position counts (project files can be edited by hand).
       const stopped = typeof stoppedAt === "number" && stoppedAt >= 0;
-      // Saved before it was transcribed: it still waits for "Yazıya dök".
+      // Saved before it was transcribed: it still waits for "Chuyển thành văn bản".
       const waiting = !stopped && !p.words.length && !p.imported;
       const j: Job = {
         ...rest,
