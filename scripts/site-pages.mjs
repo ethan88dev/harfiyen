@@ -23,7 +23,7 @@ const OUT = "dist";
 const STATIC_PAGES = ["/", "/mcp/", "/support/", "/privacy/", "/terms/"];
 
 if (!existsSync(OUT)) {
-  console.error("site-pages: dist/ yok, önce vite build çalışmalı.");
+  console.error("site-pages: không có dist/, hãy chạy vite build trước.");
   process.exit(1);
 }
 
@@ -48,7 +48,7 @@ const warnings = [];
 function shot(file, alt, page, eager = false) {
   const path = join(SCREENS, file);
   if (!existsSync(path)) {
-    warnings.push(`${page}: ${path} yok, ekran görüntüsü atlandı.`);
+    warnings.push(`${page}: không có ${path}, bỏ qua ảnh chụp màn hình.`);
     return "";
   }
   const s = size(path);
@@ -62,7 +62,7 @@ const pages = readdirSync(SRC)
   .map((f) => {
     const raw = readFileSync(join(SRC, f), "utf8");
     const m = raw.match(/^\s*<!--([\s\S]*?)-->/);
-    if (!m) throw new Error(`${f}: başta JSON başlığı yok.`);
+    if (!m) throw new Error(`${f}: thiếu header JSON ở đầu file.`);
     const meta = JSON.parse(m[1]);
     return { slug: f.replace(/\.html$/, ""), meta, body: raw.slice(m[0].length).trim() };
   });
@@ -70,15 +70,15 @@ const pages = readdirSync(SRC)
 const footer = (current) => `
     <footer>
       <div class="wrap">
-        <span class="fnote">Harfiyen, açık kaynak (MIT)</span>
-        <a href="/">Uygulama</a>
+        <span class="fnote">Harfiyen, mã nguồn mở (MIT)</span>
+        <a href="/">Ứng dụng</a>
 ${pages
   .filter((p) => p.slug !== current)
   .map((p) => `        <a href="/${p.slug}/">${esc(p.meta.nav)}</a>`)
   .join("\n")}
         <a href="/mcp/">MCP</a>
-        <a href="/support/">Destek</a>
-        <a href="/privacy/">Gizlilik</a>
+        <a href="/support/">Hỗ trợ</a>
+        <a href="/privacy/">Quyền riêng tư</a>
         <a href="https://github.com/ozcancelik/harfiyen">GitHub</a>
       </div>
     </footer>`;
@@ -93,7 +93,7 @@ for (const { slug, meta, body } of pages) {
   const faq = meta.faq?.length
     ? `
       <section>
-        <h2>Sık sorulan sorular</h2>
+        <h2>Câu hỏi thường gặp</h2>
         <div class="faq">
 ${meta.faq.map((x) => `          <details>\n            <summary>${esc(x.q)}</summary>\n            <p>${x.a}</p>\n          </details>`).join("\n")}
         </div>
@@ -107,7 +107,7 @@ ${meta.faq.map((x) => `          <details>\n            <summary>${esc(x.q)}</su
       url,
       name: meta.title,
       description: meta.description,
-      inLanguage: "tr",
+      inLanguage: "vi",
       isPartOf: { "@type": "WebSite", name: "Harfiyen", url: `${ORIGIN}/` },
       about: { "@type": "WebApplication", name: "Harfiyen", url: `${ORIGIN}/` },
     },
@@ -115,18 +115,18 @@ ${meta.faq.map((x) => `          <details>\n            <summary>${esc(x.q)}</su
   // "app": true makes the page about the iPhone app: the App Store badge leads (also on phones) and the page
   // describes the app as a MobileApplication.
   const badge = (cls) =>
-    `<a class="${cls}" href="${APP_STORE}"><img src="/site/app-store-tr.svg" width="151" height="40" alt="App Store'dan İndirin" /></a>`;
+    `<a class="${cls}" href="${APP_STORE}"><img src="/site/app-store-tr.svg" width="151" height="40" alt="Tải về trên App Store" /></a>`;
   const actions = meta.app
     ? `      <div class="actions">
         ${badge("store store-main")}
-        <a class="btn" href="/">Bilgisayarda tarayıcıda dene</a>
+        <a class="btn" href="/">Dùng thử trên trình duyệt máy tính</a>
       </div>
       <p class="meta">${meta.app.note}</p>`
     : `      <div class="actions">
-        <a class="btn primary" href="/">Tarayıcıda ücretsiz aç</a>
+        <a class="btn primary" href="/">Mở miễn phí trong trình duyệt</a>
         ${badge("store")}
       </div>
-      <p class="meta">Kayıt yok. Dosyan yüklenmez, cihazında işlenir.</p>`;
+      <p class="meta">Không cần đăng ký. File của bạn không được tải lên, được xử lý trên thiết bị của bạn.</p>`;
   if (meta.app) {
     ld.push({
       "@type": "MobileApplication",
@@ -135,7 +135,7 @@ ${meta.faq.map((x) => `          <details>\n            <summary>${esc(x.q)}</su
       installUrl: APP_STORE,
       operatingSystem: meta.app.os,
       applicationCategory: "MultimediaApplication",
-      inLanguage: ["tr", "en"],
+      inLanguage: ["vi", "en"],
       image: `${ORIGIN}/icon-512.png`,
       offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" },
     });
@@ -148,7 +148,7 @@ ${meta.faq.map((x) => `          <details>\n            <summary>${esc(x.q)}</su
   }
 
   const html = `<!doctype html>
-<html lang="tr">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -159,7 +159,7 @@ ${meta.faq.map((x) => `          <details>\n            <summary>${esc(x.q)}</su
     <meta property="og:type" content="article" />
     <meta property="og:url" content="${url}" />
     <meta property="og:site_name" content="Harfiyen" />
-    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:locale" content="vi_VN" />
     <meta property="og:title" content="${esc(meta.title)}" />
     <meta property="og:description" content="${esc(meta.description)}" />
     <meta property="og:image" content="${ogImage}" />
@@ -182,8 +182,8 @@ ${meta.faq.map((x) => `          <details>\n            <summary>${esc(x.q)}</su
           <img class="logo-light" src="/brand/harfiyen-logo.png" alt="Harfiyen" />
         </a>
         <nav>
-          <a class="hide-sm" href="/support/">Destek</a>
-          <a href="/">Uygulamayı aç</a>
+          <a class="hide-sm" href="/support/">Hỗ trợ</a>
+          <a href="/">Mở ứng dụng</a>
         </nav>
       </div>
     </header>
@@ -216,4 +216,4 @@ ${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}
 );
 
 for (const w of warnings) console.warn(`site-pages: ${w}`);
-console.log(`site-pages: ${pages.length} sayfa ve sitemap.xml yazıldı.`);
+console.log(`site-pages: đã ghi ${pages.length} trang và sitemap.xml.`);

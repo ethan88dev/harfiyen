@@ -121,7 +121,7 @@ header nav a:hover {
   display: none !important;
 }
 
-/* TR | EN. Without JavaScript nothing is set and both languages show. */
+/* VI | EN. Without JavaScript nothing is set and both languages show. */
 .langs {
   display: flex;
   padding: 2px;
@@ -145,8 +145,8 @@ header nav a:hover {
   color: var(--strong);
   background: var(--line);
 }
-html[data-lang="tr"] [lang="en"],
-html[data-lang="en"] [lang="tr"] {
+html[data-lang="vi"] [lang="en"],
+html[data-lang="en"] [lang="vi"] {
   display: none !important;
 }
 html:not([data-lang]) .langs {

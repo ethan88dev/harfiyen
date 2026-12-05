@@ -9,20 +9,20 @@
     root.dataset.theme = light ? "light" : "dark";
   } catch (e) {}
 
-  // Pages written in both languages (<html data-i18n>) show one at a time: #en / #tr in the link,
+  // Pages written in both languages (<html data-i18n>) show one at a time: #en / #vi in the link,
   // then the last choice, then the browser's language.
   if (!root.hasAttribute("data-i18n")) return;
   var KEY = "harfiyen.siteLang";
   var pick = function () {
     var h = location.hash.slice(1);
-    if (h === "en" || h === "tr") return h;
+    if (h === "en" || h === "vi") return h;
     try {
       var s = localStorage.getItem(KEY);
-      if (s === "en" || s === "tr") return s;
+      if (s === "en" || s === "vi") return s;
     } catch (e) {}
-    return /^tr\b/i.test(navigator.language || "") ? "tr" : "en";
+    return /^vi\b/i.test(navigator.language || "") ? "vi" : "en";
   };
-  var titles = { tr: document.title, en: "" };
+  var titles = { vi: document.title, en: "" };
   var apply = function (lang) {
     root.dataset.lang = lang;
     root.lang = lang;
@@ -34,7 +34,7 @@
   apply(pick());
 
   document.addEventListener("DOMContentLoaded", function () {
-    titles.tr = root.dataset.titleTr || document.title;
+    titles.vi = root.dataset.titleVi || document.title;
     titles.en = root.dataset.titleEn || "";
     apply(root.dataset.lang);
     document.querySelectorAll(".langs button").forEach(function (b) {
@@ -49,6 +49,6 @@
   });
   addEventListener("hashchange", function () {
     var h = location.hash.slice(1);
-    if (h === "en" || h === "tr") apply(h);
+    if (h === "en" || h === "vi") apply(h);
   });
 })();
