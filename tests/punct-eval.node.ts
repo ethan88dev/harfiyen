@@ -85,13 +85,13 @@ for (const article of data.articles) {
   });
 }
 
-console.log(`${data.articles.length} makale, ${words} kelime; birebir aynı: ${((100 * exact) / words).toFixed(1)}%\n`);
-console.log(apostrophe.line("kesme işareti"));
-console.log(`${"".padEnd(22)} ${apostropheWrong.length} kelimede ikisinde de var ama yeri ya da kökü farklı`);
-console.log(capital.line("cümle içi büyük harf"));
-console.log(sentence.line("cümle sonu"));
-console.log(comma.line("virgül"));
-console.log(question.line("soru işareti"));
+console.log(`${data.articles.length} articles, ${words} words; identical: ${((100 * exact) / words).toFixed(1)}%\n`);
+console.log(apostrophe.line("apostrophe"));
+console.log(`${"".padEnd(22)} ${apostropheWrong.length} words have one in both but in a different place or stem`);
+console.log(capital.line("capital inside a sentence"));
+console.log(sentence.line("sentence end"));
+console.log(comma.line("comma"));
+console.log(question.line("question mark"));
 
 const show = (title: string, list: string[]) => {
   if (!list.length) return;

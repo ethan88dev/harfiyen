@@ -64,10 +64,10 @@ export function readProject(text: string, file: string, source?: string): Omit<T
   try {
     d = JSON.parse(text);
   } catch {
-    throw new Error("Proje dosyası okunamadı.");
+    throw new Error("Không đọc được file project.");
   }
-  if (d?.format !== FORMAT || !Array.isArray(d.words)) throw new Error("Bu bir Harfiyen proje dosyası değil.");
-  if (typeof d.version !== "number" || d.version > VERSION) throw new Error("Bu proje dosyası daha yeni bir Harfiyen sürümüyle kaydedilmiş.");
+  if (d?.format !== FORMAT || !Array.isArray(d.words)) throw new Error("Đây không phải file project Harfiyen.");
+  if (typeof d.version !== "number" || d.version > VERSION) throw new Error("File project này được lưu bằng một phiên bản Harfiyen mới hơn.");
 
   const t = d.translation as Record<string, unknown> | undefined;
   const translation: Translation | undefined =

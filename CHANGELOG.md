@@ -1,269 +1,257 @@
-# Neler değişti
+# Thay đổi
 
-Yeni sürümler en üstte.
+Phiên bản mới ở trên cùng.
 
-## v0.7.0 (4 Aralık 2026)
+## v0.7.0 (4 tháng 12, 2026)
 
-- **Kadraj konuşanı takip ediyor:** Dikey (9:16 gibi dar) kadrajda **Konuşanı takip et** açılınca videodaki yüzler
-  bulunur, kadraj o an konuşan kişiye kayar. Konuşmacılar ayrıldıysa her konuşmacı kendi yüzüne eşlenir; yüzü olan ama
-  hiç konuşmayan biri **Konuşmuyor** diye işaretlenip kadrajın dışında tutulabilir. Yüz bulma modeli (YuNet) 1 MB'tan
-  küçüktür ve işlemcide çalışır.
-- **Yüzlerden uzak altyazı:** **Yüzlerden uzak tut** açıkken altyazı bir yüzün üstüne düşecekse yukarı ya da aşağı
-  kayar. Küçük bir örtüşmede yerinde kalır, kayınca bir önceki altyazının yerinde durur.
-- **Herkes kendi sesiyle:** Başka bir dile çevrilen video Chatterbox ile seslendirilince her konuşmacı kendi sesiyle
-  okunur. Ses, dosyada o kişinin tek başına konuştuğu en temiz yerden alınır. Kendi ses yalnızca başka dile
-  seslendirmede kullanılır; aynı dilde birine söylemediği bir sözü söyletmez. Chatterbox'ta ayrıca hazır erkek ve
-  kadın ses var.
-- **Konuşmacı başına ses:** **Ses** bölümündeki **Kimin** seçicisinden her konuşmacıya ayrı ses verilir; satırlar
-  konuşan değişince bölünür. Sesler projeye konuşmacıyla birlikte kaydedilir.
-- **Şablonlar:** Altyazı stili, kadraj ve sessizlik kesme bir şablona kaydedilip tek tıkla projeye uygulanır.
-  Varsayılan şablon her yeni projede kendiliğinden kullanılır; şablonlar **Ayarlar → Şablonlarım**'dan yönetilir.
-- **Özel kelimeler:** Modelin bilmediği isimler, markalar ve terimler bir listeye yazılır; yazıya döküm bitince
-  yanlış yazılışları düzeltilir. Projeye özel liste **Metin** sekmesinde, her projede geçerli liste **Ayarlar →
-  Sözlüğüm**'dedir.
-- **Türkçe ve İngilizce arayüz:** Arayüz dili tarayıcıdan seçilir, **Ayarlar → Görünüm**'den değiştirilir. Görünüm
-  sayfası da yenilendi: tema uygulamanın küçük önizlemeleriyle seçiliyor.
-- **MCP 0.0.4:** `find_faces` aracı eklendi. `render_captions` konuşanı takip eden kadrajı (`follow_speaker`) ve
-  yüzlerden uzak altyazıyı (`avoid_faces`) yazıyor. `dub` Chatterbox ile her konuşmacıyı kendi sesiyle okuyor ve
-  projedeki konuşmacı seslerini kullanıyor. Özel kelimeler MCP'de de geçerli.
+- **Khung hình theo người nói:** Ở khung dọc (hẹp như 9:16), khi bật **Theo người nói**, các khuôn mặt trong video được
+  tìm ra, khung hình dời sang người đang nói lúc đó. Nếu đã tách người nói, mỗi người nói được ghép với khuôn mặt của
+  mình; người có mặt nhưng không hề nói có thể được đánh dấu **Không nói** và giữ ngoài khung. Model tìm khuôn mặt (YuNet)
+  nhỏ hơn 1 MB và chạy trên CPU.
+- **Phụ đề tránh khuôn mặt:** Khi bật **Tránh khuôn mặt**, nếu phụ đề rơi lên một khuôn mặt thì sẽ dời lên hoặc xuống.
+  Nếu chồng lấn ít thì giữ nguyên, khi dời thì đứng ở vị trí của phụ đề trước đó.
+- **Mỗi người một giọng của chính mình:** Khi video được dịch sang ngôn ngữ khác và lồng tiếng bằng Chatterbox, mỗi người
+  nói được đọc bằng giọng của chính họ. Giọng được lấy từ đoạn sạch nhất trong file mà người đó nói một mình. Giọng của
+  chính họ chỉ được dùng khi lồng tiếng sang ngôn ngữ khác; không bắt ai nói điều họ chưa nói trong cùng ngôn ngữ.
+  Chatterbox còn có sẵn giọng nam và giọng nữ.
+- **Giọng theo người nói:** Bằng bộ chọn **Của ai** trong mục **Giọng**, mỗi người nói được giao một giọng riêng; dòng
+  được tách khi người nói thay đổi. Giọng được lưu vào project cùng người nói.
+- **Mẫu:** Kiểu phụ đề, khung hình và cắt khoảng lặng được lưu vào một mẫu và áp dụng cho project bằng một cú nhấp.
+  Mẫu mặc định tự được dùng ở mỗi project mới; quản lý mẫu ở **Cài đặt → Mẫu của tôi**.
+- **Từ riêng:** Tên, thương hiệu và thuật ngữ mà model không biết được ghi vào một danh sách; khi chuyển thành văn bản
+  xong, các cách viết sai được sửa. Danh sách riêng của project nằm ở tab **Văn bản**, danh sách dùng cho mọi project ở
+  **Cài đặt → Từ điển của tôi**.
+- **Giao diện tiếng Thổ Nhĩ Kỳ và tiếng Anh:** Ngôn ngữ giao diện được chọn theo trình duyệt, đổi ở **Cài đặt → Giao
+  diện**. Trang Giao diện cũng được làm mới: chọn giao diện bằng các bản xem trước nhỏ của ứng dụng.
+- **MCP 0.0.4:** Thêm tool `find_faces`. `render_captions` ghi khung hình theo người nói (`follow_speaker`) và phụ đề
+  tránh khuôn mặt (`avoid_faces`). `dub` đọc mỗi người nói bằng giọng của chính họ với Chatterbox và dùng giọng người nói
+  trong project. Từ riêng cũng có hiệu lực trong MCP.
 
-**Düzeltmeler**
+**Sửa lỗi**
 
-- Proje açmak artık son kullanılan görünümü, jump cut'ı ve seslendirme sesini değiştirmiyor; yeni proje kullanıcının
-  kendi seçtiğiyle başlıyor.
-- Konuşmacı atayınca seslendirmedeki ses kaybolmuyor.
+- Mở project không còn thay đổi giao diện dùng gần nhất, jump cut và giọng lồng tiếng; project mới bắt đầu với lựa chọn
+  của chính người dùng.
+- Giao người nói không còn làm mất giọng trong lồng tiếng.
 
-## v0.6.0 (7 Kasım 2026)
+## v0.6.0 (7 tháng 11, 2026)
 
-- **Metinden kurgu:** Transkriptte kelime seçip **Delete** (ya da **Alt+tıkla**) ile videodan kesilir. **Kurgu**
-  modunda kelimeye tıklamak ya da üstünden sürüklemek yeter. Satırın makas düğmesi bütün satırı keser, kelimeler
-  arasındaki **⏸** rozetleri tek tek sessizliği kısaltır; boşluktaki "eee" ya da nefes de birlikte gider. Kesilen
-  yerler üstü çizili kalır, tekrar tıklayınca geri gelir; ⌘Z / Ctrl+Z ile de geri alınır. Oynatıcı, video, SRT ve
-  VTT kesilmiş hâli kullanır.
-- **Kelime bip'leme:** Transkriptte seçilen kelimeler **B** ile (ya da **Kelimeyi bip'le** ile) bip sesiyle
-  değiştirilir. Kelimenin sesi tamamen gider. Altyazıda nasıl görüneceği **Altyazı → Bip'lenen kelimeler**'den
-  seçilir: **Yıldız** (s****), **Buzlama** (kelimenin yeri yazıyla aynı boyda pikselleşir), **Bant**, **Gizle** ya
-  da **Açık**. SRT ve VTT'de buzlama ve bant yıldız olarak yazılır.
-- **Mihu:** [mihuai/turkish-stt-66m-v2](https://huggingface.co/mihuai/turkish-stt-66m-v2) Türkçe konuşma tanıma
-  modeli eklendi (~70 MB). Çok hızlı ve düşük gecikmelidir, canlı mikrofonda ve her cihazda çalışır.
-- **Whisper ile 31 dil:** **Videodaki dil** iki düğmeden açılır menüye geçti. Whisper Türkçe ve İngilizcenin yanında
-  Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Hollandaca, Rusça, Lehçe ve 21 dilde daha yazıya döker
-  (bu 21 dil deneysel). Seda, Mihu ve Duyu yalnızca Türkçe bilir; başka bir dil seçilince model Whisper Turbo
-  Hafif'e geçer.
-- **Çeviri altı dil arasında:** Türkçe, İngilizce, Almanca, Fransızca, İspanyolca ve Rusça arasında çevrilir;
-  **Hedef dil** menüden seçilir. İngilizce olmayan çiftler İngilizce üzerinden iki adımda çevrilir. Çeviri
-  seslendirmesi (Supertonic 3) bu dillerin hepsinde okur.
-- **Kalınlık, italik ve harf aralığı:** Altyazıya üç yeni ayar geldi. Kalınlık, değişken yazı tiplerinde (Montserrat,
-  Inter, Schibsted Grotesk, Literata ve yüklediğin değişken yazı tipleri) kendi aralığında ayarlanır. Gerçek italiği
-  olan yazı tiplerinde italik kendi dosyasıyla, diğerlerinde eğilerek çizilir.
-- **Arka planda video:** **Sahne → Arka plan**'a fotoğrafın yanında video da (MP4, WebM, MOV; en fazla 250 MB)
-  konabilir. Sessiz ve döngüde oynar, kareyi kaplar; **Net** ya da **Bulanık** seçilir.
-- **Çevrimdışı çalışma:** Uygulama bir kez açıldıktan sonra internet olmadan da açılır. Yeni sürüm yayınlanınca
-  üstte **Yeni sürüm hazır** bildirimi çıkar; yenileyince yeni sürüme geçilir.
-- **Sekmede ilerleme:** Yazıya dökme ve dışa aktarma sürerken ilerleme sekme başlığında ve favicon'da görünür;
-  başka sekmedeyken de takip edilir.
-- **MCP sunucusu:** Harfiyen'in motorları [MCP](https://modelcontextprotocol.io) sunucusu olarak da çalışır
-  (`harfiyen-mcp`, ayrıntılar [mcp/README.md](mcp/README.md)'de). Yazıya döküm, çeviri, konuşmacı ayırma,
-  seslendirme, metinden kurgu, bip'leme ve altyazılı video Claude Code gibi yapay zeka araçlarından kullanılabilir.
-- Dil rozetleri, GitHub düğmesinde yıldız sayısı ve `llms.txt` eklendi.
+- **Dựng từ văn bản:** Chọn từ trong transcript và cắt khỏi video bằng **Delete** (hoặc **Alt+nhấp**). Ở chế độ
+  **Dựng**, chỉ cần nhấp vào từ hoặc kéo qua. Nút kéo của dòng cắt cả dòng, các huy hiệu **⏸** giữa các từ rút ngắn
+  từng khoảng lặng; tiếng "eee" hay hơi thở trong khoảng trống cũng bị bỏ theo. Chỗ bị cắt hiện gạch ngang, nhấp lại để
+  khôi phục; cũng hoàn tác được bằng ⌘Z / Ctrl+Z. Trình phát, video, SRT và VTT dùng bản đã cắt.
+- **Bíp từ:** Các từ được chọn trong transcript được thay bằng tiếng bíp với **B** (hoặc **Bíp từ**). Âm thanh của từ
+  bị xóa hẳn. Cách hiển thị trong phụ đề được chọn ở **Phụ đề → Từ bị bíp**: **Dấu sao** (s****), **Làm mờ** (chỗ của
+  từ bị pixel hóa cùng cỡ chữ), **Dải**, **Ẩn** hoặc **Hiện**. Trong SRT và VTT, làm mờ và dải được ghi thành dấu sao.
+- **Mihu:** Thêm model nhận dạng giọng nói tiếng Thổ Nhĩ Kỳ
+  [mihuai/turkish-stt-66m-v2](https://huggingface.co/mihuai/turkish-stt-66m-v2) (~70 MB). Rất nhanh, độ trễ thấp,
+  chạy với micro trực tiếp và trên mọi thiết bị.
+- **31 ngôn ngữ với Whisper:** **Ngôn ngữ trong video** chuyển từ hai nút sang menu thả xuống. Ngoài tiếng Thổ Nhĩ Kỳ và
+  tiếng Anh, Whisper chuyển thành văn bản tiếng Đức, Pháp, Tây Ban Nha, Ý, Bồ Đào Nha, Hà Lan, Nga, Ba Lan và 21 ngôn
+  ngữ khác (21 ngôn ngữ này là thử nghiệm). Seda, Mihu và Duyu chỉ biết tiếng Thổ Nhĩ Kỳ; khi chọn ngôn ngữ khác, model
+  chuyển sang Whisper Turbo Lite.
+- **Dịch giữa sáu ngôn ngữ:** Dịch giữa tiếng Thổ Nhĩ Kỳ, Anh, Đức, Pháp, Tây Ban Nha và Nga; **Ngôn ngữ đích** được
+  chọn trong menu. Các cặp không có tiếng Anh được dịch hai bước qua tiếng Anh. Lồng tiếng bản dịch (Supertonic 3) đọc
+  được tất cả các ngôn ngữ này.
+- **Độ đậm, nghiêng và khoảng cách chữ:** Phụ đề có ba thiết lập mới. Độ đậm được chỉnh trong dải của từng font với font
+  biến thiên (Montserrat, Inter, Schibsted Grotesk, Literata và font biến thiên bạn tải lên). Với font có kiểu nghiêng
+  thật, chữ nghiêng dùng file riêng của font, với font khác thì được vẽ nghiêng.
+- **Video làm nền:** Ở **Cảnh → Nền**, ngoài ảnh còn đặt được video (MP4, WebM, MOV; tối đa 250 MB). Phát không tiếng
+  và lặp lại, phủ kín khung; chọn **Rõ** hoặc **Mờ**.
+- **Chạy ngoại tuyến:** Sau khi mở một lần, ứng dụng mở được cả khi không có internet. Khi có phiên bản mới, thông báo
+  **Đã có phiên bản mới** hiện ở trên cùng; tải lại để dùng phiên bản mới.
+- **Tiến trình trên tab:** Khi đang chuyển thành văn bản và xuất, tiến trình hiện ở tiêu đề tab và favicon; theo dõi
+  được cả khi đang ở tab khác.
+- **MCP server:** Các engine của Harfiyen cũng chạy dưới dạng server [MCP](https://modelcontextprotocol.io)
+  (`harfiyen-mcp`, chi tiết trong [mcp/README.md](mcp/README.md)). Chuyển thành văn bản, dịch, tách người nói, lồng
+  tiếng, dựng từ văn bản, bíp và video có phụ đề có thể dùng từ các công cụ AI như Claude Code.
+- Thêm huy hiệu ngôn ngữ, số sao trên nút GitHub và `llms.txt`.
 
-**Düzeltmeler**
+**Sửa lỗi**
 
-- Başka dile yeniden çevirip geri alınca çeviri artık eski diliyle geri geliyor.
-- Videodaki dil yeni dosyada ve yeni projede Türkçeye dönüyor; önceki projeninki hatırlanmıyor.
-- Service worker yalnızca bu sürümün dosyalarını önbelleğe alıyor; sunucunun döndürdüğü yedek sayfa artık script ya
-  da manifest diye saklanmıyor.
+- Khi dịch lại sang ngôn ngữ khác rồi hoàn tác, bản dịch nay trở lại cùng ngôn ngữ cũ.
+- Ngôn ngữ trong video trở về tiếng Thổ Nhĩ Kỳ ở file mới và project mới; không còn nhớ ngôn ngữ của project trước.
+- Service worker chỉ lưu vào bộ nhớ đệm các file của phiên bản này; trang dự phòng do server trả về không còn bị lưu
+  như script hoặc manifest.
 
-## v0.5.0 (23 Ekim 2026)
+## v0.5.0 (23 tháng 10, 2026)
 
-Bu sürümdeki zaman düzenleme, metni sese hizalama ve elle tempo tutma
-[emguts](https://github.com/emguts)'un [emguts/harfiyen](https://github.com/emguts/harfiyen) fork'undan uyarlandı;
-ses düzeyi kaydırıcısını [vuxenn1](https://github.com/vuxenn1) ekledi. İkisine de teşekkürler.
+Chỉnh thời gian, căn văn bản theo âm thanh và gõ nhịp thủ công trong phiên bản này được chuyển thể từ fork
+[emguts/harfiyen](https://github.com/emguts/harfiyen) của [emguts](https://github.com/emguts);
+thanh trượt âm lượng do [vuxenn1](https://github.com/vuxenn1) thêm vào. Cảm ơn cả hai.
 
-- **Kinetik tipografi:** Yeni **Sahne** sekmesinde ekrandaki yazı seçilir: altyazı, kinetik tipografi ya da hiçbiri.
-  Kinetik tipografi altyazı yerine bütün ekranı kullanır; sekiz stil var: 3D Düğüm, Pano, Fizik (Matter.js),
-  2D Kamera, Poster, Darbe, Maske ve Tünel. Beş renk paleti ve bütün yazı tipleri (yüklediklerin de) seçilebilir.
-  Ses dosyalarında aura ya da düz zeminin, videolarda görüntünün (olduğu gibi ya da bulanık) üstünde durur;
-  videonun görüntüsü yerine aura konup yalnızca sesi de kullanılabilir. Oynatıcıda ve altyazılı MP4'te aynı görünür.
-- **Yeni auralar:** Aura'nın yanına Halo, Ufuk, Küre ve Sırtlar geldi; beş renk paleti var (Çini, Gün batımı, Orman,
-  Lavanta, Gece). Kadraj ses dosyalarında da çalışır.
-- **Fotoğraf zemin:** **Sahne → Arka plan**'da auraların yanında kendi fotoğrafın da (JPEG, PNG, WebP; örneğin podcast kapağı)
-  kullanılabilir. Kareyi kaplar, taşan kısmı kesilir; **Net** ya da **Bulanık** seçilir. Kinetik tipografi üstünde
-  ince bir perdeyle durur. Fotoğraf logo gibi bu tarayıcıda saklanır, sonraki projelerde de hazırdır; videolarda
-  seçilince videonun yalnızca sesi kullanılır.
-- **Stil kartlarında kendi zeminin:** Altyazı ve kinetik stil kartları arkada projenin kendi zeminini gösterir:
-  videonun karesi, fotoğraf ya da seçili aura. Yazının o zeminde nasıl okunduğu stil seçerken görülür.
-- **Metin seslendir:** Boş ekrandaki **Metin seslendir** ile dosya olmadan yazdığın ya da yapıştırdığın metin yapay
-  sesle okunur; kelimeler zamanlarıyla altyazıya ve oynatıcıya yerleşir, aura ya da kinetik tipografiyle videoya
-  dönüşür.
-- **Zaman düzenleme:** Satırın ya da tek kelimenin başlangıç ve bitiş zamanı transkriptten değiştirilir: yazarak,
-  ±0,1 sn adımlarla, **Şu an** ile ya da **Alt + ← / →** ile. Bitişik kelimeler aradaki sınırla birlikte uzayıp
-  kısalır. **Metin → Zamanlama** bütün altyazıyı çevirisiyle birlikte öne ya da geriye alır (**[** / **]**).
-- **Metni sese hizala:** Elindeki doğru metni (şarkı sözü, konuşma metni, şiir) yapıştır; kelimeler metinden,
-  zamanlar dökümden gelir. Kısa satırlı metinlerde her satır ayrı altyazı satırı olur. **Sesle ince ayar**
-  Whisper'la kelimeleri doğrudan seste arar; şarkılarda ve gürültülü kayıtlarda fark eder.
-- **Elle tempo tut:** Dökümün duymadığı bölümler için kayıt çalarken her satırın başında **Enter**'a basılır;
-  satırdaki kelimeler o aralıkta duyulan zamanları alır. Tepki payı **+** / **−** ile ayarlanır.
-- **Boşlukları kesme (jump cut):** **Metin** sekmesinde **Sessizlikleri at** kelimeler arasındaki uzun sessizlikleri
-  videodan çıkarır; "ııı", "eee" gibi dolgu sesleri de istenirse kesilir. En kısa sessizlik ve konuşmanın iki
-  yanında kalacak pay ayarlanır. Video, SRT ve VTT kesilmiş hâliyle dışa aktarılır; kapatınca video eski hâline döner.
-- **Konuşmacı ayırma:** **Konuşmacıları ayır** kimin ne zaman konuştuğunu sesinden bulur
-  ([3D-Speaker CAM++](https://github.com/modelscope/3D-Speaker), yaklaşık 28 MB). Konuşmacı sayısı seçilir ya da
-  bulunur. Transkriptte adlar renkli yazar; konuşma başka birine verilir, adlar değiştirilir, aynı kişi birleştirilir.
-  SRT, VTT, metin ve JSON'da adlar yer alır; istenirse altyazıda ve kinetik tipografide de görünür.
-- **Ses düzeyi:** Oynatma çubuğundaki ses düğmesinin üstüne gelince ses düzeyi kaydırıcısı açılır. Seslendirmeyi de
-  orijinal sesi de birlikte kısar; düzey tarayıcıda hatırlanır.
-- **Whisper şarkıda ve sessizlikte daha az uyduruyor:** Döngüye giren bölüm kaldığı yerden yeniden çözülür, sonrası
-  kaybolmaz. Müzik üstündeki şarkı da yazıya dökülür. "İzlediğiniz için teşekkürler", "Abone olmayı unutmayın" gibi
-  sessizlikte uydurulan satırlar atılır.
-- **Küçük videoda keskin altyazı:** 1080p'den küçük videolar varsayılan olarak 1080p dışa aktarılır; görüntü
-  büyütülür, altyazı bu boyutta çizildiği için keskin çıkar. Kaynakla aynı boyut da seçilebilir.
-- **Kesme tutamaçları:** Daha kalın ve tutması kolay. Kesimden sonra zaman çizelgesi yalnızca seçilen bölümü kaplar,
-  **Kes**'e basınca yumuşak bir geçişle bütün dosyaya döner. Bitiş tutamacı en sona çekilince oluşan titreme giderildi.
-- **Sekme adı:** Sağ paneldeki **Yazıya döküm** sekmesinin adı **Metin** oldu.
+- **Kinetic typography:** Trong tab **Cảnh** mới, chọn chữ trên màn hình: phụ đề, kinetic typography hoặc không có.
+  Kinetic typography dùng toàn bộ màn hình thay cho phụ đề; có tám kiểu: Nút 3D, Bảng, Vật lý (Matter.js),
+  Camera 2D, Poster, Nhịp, Mặt nạ và Đường hầm. Có thể chọn năm bảng màu và mọi font (cả font bạn tải lên).
+  Với file âm thanh nằm trên aura hoặc nền trơn, với video nằm trên hình ảnh (nguyên bản hoặc làm mờ);
+  cũng có thể đặt aura thay cho hình của video và chỉ dùng âm thanh. Trình phát và MP4 có phụ đề trông giống nhau.
+- **Aura mới:** Bên cạnh Aura có thêm Halo, Ufuk, Küre và Sırtlar; có năm bảng màu (Gạch men, Hoàng hôn, Rừng,
+  Oải hương, Đêm). Khung hình cũng dùng được với file âm thanh.
+- **Nền ảnh:** Ở **Cảnh → Nền**, bên cạnh aura còn dùng được ảnh của bạn (JPEG, PNG, WebP; ví dụ ảnh bìa podcast).
+  Phủ kín khung, phần thừa bị cắt; chọn **Rõ** hoặc **Mờ**. Kinetic typography nằm trên một lớp phủ mỏng. Giống logo,
+  ảnh được lưu trong trình duyệt này, sẵn sàng cho các project sau; khi chọn với video thì chỉ dùng âm thanh của video.
+- **Nền riêng trên thẻ kiểu:** Thẻ kiểu phụ đề và kinetic hiển thị phía sau nền của chính project:
+  khung hình của video, ảnh hoặc aura đang chọn. Khi chọn kiểu sẽ thấy chữ đọc trên nền đó ra sao.
+- **Đọc văn bản:** Với **Đọc văn bản** ở màn hình trống, văn bản bạn viết hoặc dán được đọc bằng giọng nhân tạo mà
+  không cần file; các từ được đặt vào phụ đề và trình phát cùng thời gian, với aura hoặc kinetic typography sẽ thành
+  video.
+- **Chỉnh thời gian:** Thời gian bắt đầu và kết thúc của dòng hoặc một từ được thay đổi từ transcript: bằng cách nhập,
+  theo bước ±0,1 giây, bằng **Bây giờ** hoặc bằng **Alt + ← / →**. Các từ liền kề dài ra và ngắn lại cùng ranh giới chung.
+  **Văn bản → Căn thời gian** đưa toàn bộ phụ đề cùng bản dịch sớm hơn hoặc muộn hơn (**[** / **]**).
+- **Căn văn bản theo âm thanh:** Dán văn bản đúng mà bạn có (lời bài hát, bài phát biểu, thơ); từ lấy từ văn bản,
+  thời gian lấy từ bản chuyển. Với văn bản có dòng ngắn, mỗi dòng thành một dòng phụ đề riêng. **Tinh chỉnh theo âm
+  thanh** dùng Whisper tìm trực tiếp các từ trong âm thanh; khác biệt rõ với bài hát và bản ghi nhiều tạp âm.
+- **Gõ nhịp thủ công:** Với các đoạn bản chuyển không nghe được, bấm **Enter** ở đầu mỗi dòng khi bản ghi đang phát;
+  các từ trong dòng lấy thời gian nghe được trong khoảng đó. Độ bù phản xạ chỉnh bằng **+** / **−**.
+- **Cắt khoảng trống (jump cut):** Trong tab **Văn bản**, **Bỏ khoảng lặng** cắt các khoảng lặng dài giữa các từ
+  khỏi video; âm đệm như "ııı", "eee" cũng có thể bị cắt nếu muốn. Chỉnh được khoảng lặng ngắn nhất và phần đệm giữ lại
+  hai bên lời nói. Video, SRT và VTT được xuất ở dạng đã cắt; tắt đi thì video trở lại như cũ.
+- **Tách người nói:** **Tách người nói** tìm ra ai nói lúc nào từ giọng nói
+  ([3D-Speaker CAM++](https://github.com/modelscope/3D-Speaker), khoảng 28 MB). Số người nói được chọn hoặc tự tìm.
+  Trong transcript tên được viết bằng màu; lượt nói có thể giao cho người khác, đổi tên, gộp cùng một người.
+  SRT, VTT, văn bản và JSON có tên; nếu muốn, tên cũng hiện trong phụ đề và kinetic typography.
+- **Âm lượng:** Di chuột lên nút âm thanh trên thanh phát để mở thanh trượt âm lượng. Giảm cả lồng tiếng lẫn âm thanh
+  gốc; mức được trình duyệt ghi nhớ.
+- **Whisper ít bịa hơn với bài hát và khoảng lặng:** Đoạn bị lặp vòng được giải mã lại từ chỗ dừng, phần sau không bị
+  mất. Lời hát trên nền nhạc cũng được chuyển thành văn bản. Các dòng bịa ra trong khoảng lặng như
+  "İzlediğiniz için teşekkürler", "Abone olmayı unutmayın" bị loại bỏ.
+- **Phụ đề sắc nét trên video nhỏ:** Video nhỏ hơn 1080p mặc định được xuất ở 1080p; hình được phóng to, phụ đề được
+  vẽ ở kích thước này nên sắc nét. Cũng có thể chọn cùng kích thước với nguồn.
+- **Tay nắm cắt:** Dày hơn và dễ nắm hơn. Sau khi cắt, dòng thời gian chỉ phủ đoạn được chọn, bấm **Cắt** thì chuyển mượt
+  về toàn bộ file. Đã sửa hiện tượng rung khi kéo tay nắm cuối tới tận cùng.
+- **Tên tab:** Tab **Chuyển thành văn bản** ở bảng bên phải đổi tên thành **Văn bản**.
 
-## v0.4.1 (20 Ekim 2026)
+## v0.4.1 (20 tháng 10, 2026)
 
-- **Ekran kartı olmadan video:** WebGPU'yu desteklemeyen tarayıcılarda ve ekran kartı bulunamayan bilgisayarlarda da
-  altyazılı video oluşturulabilir. Görüntü 2D canvas'ta çizilir; daha yavaştır, buzlu cam ve aura sadeleşir. Dışa
-  aktarma menüsü bunu not olarak gösterir.
+- **Video không cần card đồ họa:** Trên trình duyệt không hỗ trợ WebGPU và máy tính không có card đồ họa cũng tạo được
+  video có phụ đề. Hình được vẽ trên canvas 2D; chậm hơn, kính mờ và aura được giản lược. Menu xuất hiển thị điều này
+  như một ghi chú.
 
-## v0.4.0 (19 Ekim 2026)
+## v0.4.0 (19 tháng 10, 2026)
 
-- **Seda v0.2:** Seda, [seda-v0.2](https://huggingface.co/atasoglu/seda-v0.2)'ye geçti. Daha çok veriyle eğitildi;
-  daha az hata yapıyor, özellikle gürültülü, yankılı ve telefon kalitesindeki seste. Dil modeli daha büyük. Eski v0.1
-  dosyaları **Ayarlar**'dan silinebilir. Lisansı CC BY-SA 4.0.
-- **Dosyalarda daha doğru Seda:** Dosyalar modelin 5,12 saniyelik parçalarla çalışan `final` sürümüyle, sekiz yollu
-  aramayla yazıya dökülür (FLEURS-TR'de %6,4 hata). Mikrofon anında yazmak için 0,64 saniyelik parçalarla devam
-  eder. İlk indirme yaklaşık 190 MB.
-- **Ekran kartında daha hızlı Seda:** Ekran kartı seçiliyken Seda'nın dil modeli işlemcinin birden çok çekirdeğini
-  kullanır; yazıya döküm daha hızlı biter.
-- **Duraklamada kesinleşen cümleler:** Seda cümle sonlarını 1,2 saniyelik sessizlik kuralı yerine ses etkinliği
-  algılayıcıyla (Silero VAD) bulur; canlı kayıtta kısa bir duraklamada metin kesinleşir. Uzun konuşmalar
-  duraklamalarda bölünür.
-- **Daha iyi noktalama:** Seda'nın dökümüne noktalama, büyük harf ve kesme işaretini seda-v0.2 ile gelen formatter
-  modeli ekler. Cümle sonları, özel adlar ve kesme işaretleri çok daha isabetli ("TBMM'de", "Ahmet Bey'in"); model
-  yaklaşık 30 MB, ilk kullanımda iner. Eski noktalama modeli dosyaları **Ayarlar**'dan silinebilir.
-- **Çevir ve seslendir:** Çeviri gereken seslendirmede iki buton yerine tek buton var; önce çevirir, sonra okur.
-  Çeviri modelinin indirilmesi, çeviri ve seslendirme aynı yerde yüzde ve ilerleme çubuğuyla görünür, **Durdur** ile
-  durdurulabilir.
-- **İngilizce videolar:** Yazıya dökmeden önce videodaki dil (Türkçe ya da İngilizce) seçilir; İngilizce videolar
-  Whisper ile İngilizce yazıya dökülür, altyazı ve SRT/VTT İngilizce olur, Supertonic ile İngilizce seslendirilebilir.
-  Dil projeyle saklanır.
-- **İngilizceden Türkçeye çeviri:** İngilizce videonun transkripti
-  [opus-mt-tc-big-en-tr](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-tr) ile Türkçeye çevrilir (yaklaşık
-  360 MB, ilk kullanımda iner). Türkçe altyazı ve Türkçe seslendirme (voice-over) yapılabilir.
-- **Seslendirme projeyle saklanır:** Proje yeniden açılınca seslendirme yeniden yapılmadan hazırdır; ses ayarı da
-  onunla gelir. Transkript ya da çeviri sonradan değiştiyse eskidiği söylenir. Proje silinince seslendirmesi de
-  silinir.
-- **Altyazısız video:** Altyazı sekmesindeki **Altyazıyı göster** kapatılınca oynatıcıda ve dışa aktarılan videoda
-  altyazı olmaz; varsa kadraj, logo ve seslendirme kalır. Dosya adı `.altyazili.mp4` yerine `.seslendirme.mp4` (ya da
-  `.mp4`) olur. Seçim projeyle saklanır; yeni projeler altyazılı başlar.
-- **Açık tema:** **Ayarlar → Görünüm**'den Sistem, Açık ya da Koyu seçilir. Varsayılan sistemin teması; sistem
-  teması değişince uygulama da değişir. Oynatıcının çevresi videonun renkleri doğru görünsün diye her iki temada da
-  koyu kalır.
-- **İngilizce seslendirme (voice-over):** Seslendirme sekmesinde dil İngilizce seçilince çeviri
-  [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) ile okunur (203 MB, ilk kullanımda iner). Her
-  cümle Türkçesinin başladığı anda başlar. On ses var: Alex, James, Robert, Sam, Daniel, Sarah, Lily, Jessica,
-  Olivia, Emily. Supertonic Türkçe de okur; Türkçe seslendirmede dördüncü ses olarak seçilebilir.
-- **Orijinal ses seviyesi:** Seslendirme açıkken orijinal ses %0 ile %50 arasında altta duyulabilir; oynatıcıda ve
-  altyazılı MP4'te aynı karışım kullanılır.
-- **Altyazı seslendirmeyi takip eder:** Altyazı seslendirmeyle aynı dildeyse her cümle sesinin başladığı ve bittiği
-  anda görünür; SRT/VTT ve altyazılı MP4 de bu zamanları kullanır.
-- **Seslendirme videoya sığar:** Modellerin cümle başına ve sonuna koyduğu sessizlik kırpılıyor, seslendirme zamanla
-  geride kalmıyor. Videonun sonuna taşan cümleler geriye kayar ve gerekirse biraz hızlanır; yine sığmazsa uyarı
-  çıkar, **Cümleye git** ve seçili bölümde **Bölümü uzat** ile düzeltilir.
-- **Kırpma düğmeleri:** Seçili oranın ve modun üstüne gelince yazı artık kaybolmuyor.
-- **Logo:** Altyazı sekmesinden kendi logonu (PNG, SVG, WebP ya da JPEG) ekleyebilirsin. Seçtiğin köşede durur;
-  boyutu ve saydamlığı ayarlanır. Önizlemede ve altyazılı videoda aynı görünür, kadrajlı videoda yeni kareye
-  göre yerleşir. Logo bu tarayıcıda saklanır ve sonraki projelerde de hazırdır; her projede gizlenebilir.
-- **Kadraj:** Oynatıcının üstündeki kırpma düğmesiyle (ya da **C**) video 9:16, 4:5, 1:1, 16:9 ya da serbest
-  oranda kadrajlanır. **Doldur** kareyi kaplar; kutu sürüklenir, köşelerinden boyutlandırılır, taşan kısım
-  kesilir. **Sığdır** videonun tamamını karenin içine sığdırır; boşluklar bulanık ya da siyah olur. Altyazı
-  yeni kareye göre yerleşir, kadraj projeyle birlikte saklanır. 4K yatay videodan dikey Reels çıkarmak için:
-  9:16'da dışa aktarma 1080×1920 önerir.
-- **Kes:** Zaman çizelgesinin sonundaki **Kes** düğmesiyle videonun kullanılacak bölümü seçilir; uçlar
-  sürüklenir ya da oynatırken **I** ve **O** ile işaretlenir. Yalnızca o bölüm yazıya dökülür, oynatılır ve dışa
-  aktarılır; video ve SRT/VTT zamanları 0:00'dan başlar. 20 dakikalık videodan 30 saniye seçilince yalnızca
-  30 saniye işlenir.
-- **Yazıya döküm düğmeyle başlar:** Dosya açılınca hemen dökülmez; önce kadraj ve bölüm seçilebilir, sonra
-  **Yazıya dök**. Yeniden dökmek yeni proje açmaz; eski transkript ⌘Z ile geri gelir.
-- **Ses grafiği hemen görünür:** Dosya açılınca ses grafiği çizilir, bölüm seçerken konuşmanın yeri görülür.
-  Henüz dökülmemiş kısım soluk, döküm ilerledikçe dökülen kısım rengine kavuşur.
-- **Seslendirme modeli** açılır listeden seçiliyor; listede her sesin boyutu ve kısa açıklaması görünür.
-- **Yeni ses Ahenk Cep:** Seslendirmeye üçüncü ses olarak
-  [Ahenk Cep](https://huggingface.co/ozgurguler/ahenk-cep-tr) eklendi. 18 MB, ekran kartı istemez. Rakamları,
-  tarihleri ve kısaltmaları diğer seslerden daha doğru okur ("Dr.", "TBMM'de"); biraz daha yavaştır.
+- **Seda v0.2:** Seda chuyển sang [seda-v0.2](https://huggingface.co/atasoglu/seda-v0.2). Được huấn luyện với nhiều dữ
+  liệu hơn; ít lỗi hơn, đặc biệt với âm thanh nhiễu, vang và chất lượng điện thoại. Language model lớn hơn. File v0.1
+  cũ có thể xóa ở **Cài đặt**. Giấy phép CC BY-SA 4.0.
+- **Seda chính xác hơn với file:** File được chuyển thành văn bản bằng bản `final` của model chạy theo đoạn 5,12 giây,
+  với tìm kiếm tám nhánh (lỗi 6,4% trên FLEURS-TR). Micro vẫn dùng đoạn 0,64 giây để viết ngay. Lần tải đầu khoảng
+  190 MB.
+- **Seda nhanh hơn trên card đồ họa:** Khi chọn card đồ họa, language model của Seda dùng nhiều nhân CPU; việc chuyển
+  thành văn bản xong nhanh hơn.
+- **Câu được chốt khi ngắt nghỉ:** Seda tìm cuối câu bằng bộ phát hiện hoạt động giọng nói (Silero VAD) thay cho quy tắc
+  im lặng 1,2 giây; khi ghi trực tiếp, văn bản được chốt sau một khoảng ngắt ngắn. Lời nói dài được chia tại các khoảng
+  ngắt.
+- **Dấu câu tốt hơn:** Dấu câu, chữ hoa và dấu nháy cho bản chuyển của Seda được thêm bằng model formatter đi kèm
+  seda-v0.2. Cuối câu, tên riêng và dấu nháy chính xác hơn nhiều ("TBMM'de", "Ahmet Bey'in"); model khoảng 30 MB,
+  tải ở lần dùng đầu. File model dấu câu cũ có thể xóa ở **Cài đặt**.
+- **Dịch và lồng tiếng:** Lồng tiếng cần dịch giờ chỉ có một nút thay vì hai; dịch trước rồi đọc. Việc tải model dịch,
+  dịch và lồng tiếng hiển thị ở cùng một chỗ với phần trăm và thanh tiến trình, có thể dừng bằng **Dừng**.
+- **Video tiếng Anh:** Trước khi chuyển, chọn ngôn ngữ trong video (tiếng Thổ Nhĩ Kỳ hoặc tiếng Anh); video tiếng Anh
+  được chuyển thành văn bản tiếng Anh bằng Whisper, phụ đề và SRT/VTT là tiếng Anh, có thể lồng tiếng Anh bằng
+  Supertonic. Ngôn ngữ được lưu cùng project.
+- **Dịch từ tiếng Anh sang tiếng Thổ Nhĩ Kỳ:** Transcript của video tiếng Anh được dịch sang tiếng Thổ Nhĩ Kỳ bằng
+  [opus-mt-tc-big-en-tr](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-tr) (khoảng 360 MB, tải ở lần dùng đầu).
+  Có thể làm phụ đề và lồng tiếng (voice-over) tiếng Thổ Nhĩ Kỳ.
+- **Lồng tiếng được lưu cùng project:** Khi mở lại project, lồng tiếng có sẵn mà không cần làm lại; thiết lập âm thanh
+  cũng đi kèm. Nếu sau đó transcript hoặc bản dịch thay đổi, ứng dụng báo đã cũ. Khi xóa project, lồng tiếng cũng bị xóa.
+- **Video không phụ đề:** Khi tắt **Hiện phụ đề** trong tab Phụ đề, trình phát và video được xuất không có phụ đề;
+  khung hình, logo và lồng tiếng (nếu có) vẫn giữ. Tên file là `.seslendirme.mp4` (hoặc `.mp4`) thay cho
+  `.altyazili.mp4`. Lựa chọn được lưu cùng project; project mới bắt đầu có phụ đề.
+- **Giao diện sáng:** Chọn Hệ thống, Sáng hoặc Tối ở **Cài đặt → Giao diện**. Mặc định theo giao diện hệ thống; khi
+  giao diện hệ thống đổi thì ứng dụng cũng đổi. Xung quanh trình phát luôn tối ở cả hai giao diện để màu video hiển thị
+  đúng.
+- **Lồng tiếng tiếng Anh (voice-over):** Khi chọn ngôn ngữ tiếng Anh trong tab Lồng tiếng, bản dịch được đọc bằng
+  [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (203 MB, tải ở lần dùng đầu). Mỗi câu bắt đầu đúng lúc
+  câu tiếng Thổ Nhĩ Kỳ bắt đầu. Có mười giọng: Alex, James, Robert, Sam, Daniel, Sarah, Lily, Jessica, Olivia, Emily.
+  Supertonic cũng đọc tiếng Thổ Nhĩ Kỳ; có thể chọn làm giọng thứ tư khi lồng tiếng tiếng Thổ Nhĩ Kỳ.
+- **Mức âm thanh gốc:** Khi bật lồng tiếng, âm thanh gốc có thể nghe bên dưới ở mức 0% đến 50%; trình phát và MP4 có
+  phụ đề dùng cùng bản trộn.
+- **Phụ đề theo lồng tiếng:** Nếu phụ đề cùng ngôn ngữ với lồng tiếng, mỗi câu hiện đúng lúc giọng của nó bắt đầu và kết
+  thúc; SRT/VTT và MP4 có phụ đề cũng dùng các thời điểm này.
+- **Lồng tiếng vừa với video:** Khoảng lặng mà model đặt ở đầu và cuối câu được cắt, lồng tiếng không bị chậm dần.
+  Các câu tràn quá cuối video được dời về trước và nếu cần đọc nhanh hơn một chút; nếu vẫn không vừa sẽ có cảnh báo,
+  sửa bằng **Tới câu** và **Kéo dài đoạn** khi có đoạn được chọn.
+- **Nút cắt khung:** Chữ không còn biến mất khi di chuột lên tỉ lệ và chế độ đang chọn.
+- **Logo:** Có thể thêm logo của bạn (PNG, SVG, WebP hoặc JPEG) từ tab Phụ đề. Nằm ở góc bạn chọn; chỉnh được kích thước
+  và độ trong suốt. Trông giống nhau trong bản xem trước và video có phụ đề, với video có khung hình thì đặt theo khung
+  mới. Logo được lưu trong trình duyệt này và sẵn sàng cho các project sau; có thể ẩn ở từng project.
+- **Khung hình:** Bằng nút cắt khung phía trên trình phát (hoặc **C**), video được đặt khung theo tỉ lệ 9:16, 4:5, 1:1,
+  16:9 hoặc tự do. **Lấp đầy** phủ kín khung; khung có thể kéo, đổi kích thước từ các góc, phần thừa bị cắt.
+  **Vừa khung** đặt toàn bộ video vào trong khung; khoảng trống được làm mờ hoặc tô đen. Phụ đề được đặt theo khung
+  mới, khung hình được lưu cùng project. Để làm Reels dọc từ video ngang 4K: ở 9:16, menu xuất đề xuất 1080×1920.
+- **Cắt:** Bằng nút **Cắt** ở cuối dòng thời gian, chọn đoạn sẽ dùng của video; kéo hai đầu hoặc đánh dấu bằng **I**
+  và **O** khi đang phát. Chỉ đoạn đó được chuyển thành văn bản, phát và xuất; thời gian của video và SRT/VTT bắt đầu
+  từ 0:00. Chọn 30 giây từ video 20 phút thì chỉ 30 giây được xử lý.
+- **Chuyển thành văn bản bắt đầu bằng nút:** Khi mở file, việc chuyển không chạy ngay; có thể chọn khung hình và đoạn
+  trước, sau đó bấm **Chuyển thành văn bản**. Chuyển lại không tạo project mới; transcript cũ khôi phục được bằng ⌘Z.
+- **Dạng sóng hiện ngay:** Khi mở file, dạng sóng được vẽ, lúc chọn đoạn sẽ thấy chỗ có lời nói. Phần chưa chuyển hiện
+  mờ, khi việc chuyển tiến triển thì phần đã chuyển được tô màu.
+- **Model lồng tiếng** được chọn từ danh sách thả xuống; danh sách hiển thị kích thước và mô tả ngắn của từng giọng.
+- **Giọng mới Ahenk Cep:** Thêm [Ahenk Cep](https://huggingface.co/ozgurguler/ahenk-cep-tr) làm giọng lồng tiếng thứ
+  ba. 18 MB, không cần card đồ họa. Đọc chữ số, ngày tháng và chữ viết tắt chính xác hơn các giọng khác
+  ("Dr.", "TBMM'de"); chậm hơn một chút.
 
-## v0.3.0 (15 Ekim 2026)
+## v0.3.0 (15 tháng 10, 2026)
 
-- **Yeni model Duyu:** [Duyu-small](https://huggingface.co/KaanAydinli/Duyu-small) eklendi. 85 MB,
-  ekran kartı istemez; noktalama ve büyük harfi kendisi yazar. İşlemcide çalışır, canlı kayıtta
-  kullanılmaz.
-- **Durdur, devam et, iptal:** Yazıya dökme durdurulup sonra kaldığı yerden sürdürülebilir; sayfa
-  yenilense de kalınan yer unutulmaz. Yanlış dosya İptal ile bırakılır, uzun işlerde önce onay sorulur.
-  Döküm sürerken önizleme yazılanı takip eder; oynatınca ya da sarınca takip durur.
-- **İngilizce çeviri:** Transkript cümle cümle İngilizceye çevrilir; her cümle Türkçesinin zamanında
-  görünür. Transkriptin üstündeki TR / EN ile altyazı, dışa aktarma ve video istenen dilde olur. Çeviri
-  düzenlenebilir ve projeyle birlikte kaydedilir. Çeviri de tarayıcıda yapılır, metin bilgisayarından
-  çıkmaz.
-- **Ayarlar ve model yönetimi:** Yeni Ayarlar penceresinde hangi modelin indirildiğini, ne kadar yer
-  kapladığını görebilir; modelleri tek tek indirip silebilirsin. Bu cihaza uygun modellerin hepsi tek
-  düğmeyle indirilebilir. Silmek için artık tarayıcının site verilerini (ve onunla projelerini)
-  temizlemen gerekmez.
-- **Kaldığı yerden devam eden indirme:** Büyük modeller parça parça iner. Bağlantı koparsa ya da sekme
-  kapanırsa indirme baştan değil, kaldığı yerden sürer.
-- **Yeni altyazı stilleri:** Akış, Tek kelime, Dolgu, Netleş, Cam ve Odak. Stiller Sakin, Vurgulu ve İri
-  diye gruplara ayrıldı. Cam'da arkadaki video buzlu camla bulanıklaşır; Odak ve Netleş'te kelimeler
-  bulanıktan netleşir.
-- **Sesle vurgula:** Yüksek sesle söylenen kelimeler altyazıda büyür ve vurgu renginde yazılır. Yeni
-  projeler kapalı başlar.
-- **Stil değişince ayarlar korunur:** Elle değiştirdiğin zemin, renk, boyut gibi ayarlar başka stile
-  geçince kaybolmaz. **Stilin varsayılanlarına dön** ile stilin kendi görünümüne dönülür.
-- **Altyazı ortalaması:** Altyazı artık büyük harflerin yüksekliğine göre ortalanıyor; kutunun içinde aşağıda
-  durmuyor. Her yazı tipinde aynı şekilde çalışır.
-- **Yazı tipleri:** Bangers ve Luckiest Guy eklendi. Kendi yazı tipini de (TTF, OTF, WOFF, WOFF2)
-  yükleyebilirsin.
-- **Sayı yazımı:** Sayılar kurala göre ya da hepsi rakamla yazılır; istersen hiç dokunulmaz. Ekler, sıra
-  sayıları, tarih ve saat de doğru yazılır ("15.30'da"). Düğme hangi sayıların değişeceğini gösterir.
-- **Video çıktısı:** Dışa aktarırken video kodlamasını (H.264 ya da HEVC), çözünürlüğü (kaynakla aynı,
-  1080p ya da 720p) ve kaliteyi seçebilirsin; dosya boyutu baştan tahmin edilir. Büyük videolar belleğe değil diske yazılır.
-  Tarayıcının açamadığı video kodlamaları işe başlamadan bildirilir.
-- **Daha isabetli kelime zamanları:** Seda'nın yaklaşık 150 ms'lik gecikmesi düzeltildi. Whisper cümle
-  başındaki ve sonundaki sessizliği artık kelimeye katmıyor, altyazı konuşmaya daha iyi oturuyor.
-- **Noktalama:** Özel adlardaki kesme işareti kuralları düzeltildi, tanınan yer adı listesi genişletildi.
-- **Hakkında ve lisans:** Ayarlar'da sürümü ve bağlantıları gösteren Hakkında bölümü var. Harfiyen artık MIT
-  lisanslı.
-- **Mobil:** Telefonda model, işlemci ve ayarlar düğmeleri tek bir **⋯** menüsünde toplandı.
-- **Düzeltmeler:** Safari'de proje silinemiyordu, düzeltildi. Proje silme onayı artık tarayıcının açılır
-  penceresinde değil, listenin içinde soruluyor. İndirilen model dosyaları kullanılmadan önce
-  doğrulanıyor; bozuk ya da yarım kalmış bir dosya yeniden indiriliyor.
+- **Model mới Duyu:** Thêm [Duyu-small](https://huggingface.co/KaanAydinli/Duyu-small). 85 MB, không cần card đồ họa;
+  tự viết dấu câu và chữ hoa. Chạy trên CPU, không dùng cho ghi trực tiếp.
+- **Dừng, tiếp tục, hủy:** Việc chuyển thành văn bản có thể dừng và tiếp tục sau từ chỗ đã dừng; kể cả khi tải lại
+  trang, chỗ đã dừng vẫn được nhớ. File sai được bỏ bằng Hủy, với việc dài thì ứng dụng hỏi xác nhận trước.
+  Trong khi chuyển, bản xem trước đi theo phần đang được viết; khi phát hoặc tua thì việc đi theo dừng lại.
+- **Dịch sang tiếng Anh:** Transcript được dịch từng câu sang tiếng Anh; mỗi câu hiện đúng thời điểm của câu tiếng Thổ
+  Nhĩ Kỳ. Với TR / EN phía trên transcript, phụ đề, bản xuất và video dùng ngôn ngữ mong muốn. Bản dịch có thể sửa và
+  được lưu cùng project. Việc dịch cũng được làm trong trình duyệt, văn bản không rời khỏi máy tính của bạn.
+- **Cài đặt và quản lý model:** Trong cửa sổ Cài đặt mới, bạn có thể xem model nào đã được tải, chiếm bao nhiêu dung
+  lượng; tải và xóa từng model. Mọi model phù hợp với thiết bị này có thể tải bằng một nút. Muốn xóa thì không còn
+  phải xóa dữ liệu trang của trình duyệt (và cùng với đó là project).
+- **Tải tiếp từ chỗ đã dừng:** Model lớn được tải theo từng phần. Nếu mất kết nối hoặc đóng tab, việc tải tiếp tục từ chỗ
+  đã dừng chứ không bắt đầu lại.
+- **Kiểu phụ đề mới:** Dòng chảy, Một từ, Tô màu, Rõ nét, Cam và Tiêu điểm. Các kiểu được chia nhóm Nhẹ nhàng, Nhấn và
+  Lớn. Ở Cam, video phía sau bị làm mờ như kính mờ; ở Tiêu điểm và Rõ nét, các từ đi từ mờ đến rõ.
+- **Nhấn theo giọng:** Các từ được nói to sẽ phóng lớn trong phụ đề và được viết bằng màu nhấn. Project mới bắt đầu
+  với tùy chọn này tắt.
+- **Giữ thiết lập khi đổi kiểu:** Các thiết lập bạn tự đổi như nền, màu, kích thước không bị mất khi chuyển sang kiểu
+  khác. **Về mặc định của kiểu** để trở lại giao diện gốc của kiểu.
+- **Căn giữa phụ đề:** Phụ đề giờ được căn giữa theo chiều cao chữ hoa; không còn nằm lệch xuống dưới trong hộp. Chạy
+  giống nhau với mọi font.
+- **Font:** Thêm Bangers và Luckiest Guy. Bạn cũng có thể tải font của riêng mình (TTF, OTF, WOFF, WOFF2).
+- **Cách viết số:** Số được viết theo quy tắc hoặc tất cả bằng chữ số; nếu muốn thì giữ nguyên. Hậu tố, số thứ tự,
+  ngày và giờ cũng được viết đúng ("15.30'da"). Nút cho biết những số nào sẽ thay đổi.
+- **Đầu ra video:** Khi xuất, bạn có thể chọn mã hóa video (H.264 hoặc HEVC), độ phân giải (bằng nguồn, 1080p hoặc
+  720p) và chất lượng; kích thước file được ước tính trước. Video lớn được ghi ra đĩa thay vì bộ nhớ.
+  Các mã hóa video mà trình duyệt không mở được được báo trước khi bắt đầu.
+- **Thời gian từ chính xác hơn:** Đã sửa độ trễ khoảng 150 ms của Seda. Whisper không còn gộp khoảng lặng ở đầu và cuối
+  câu vào từ, phụ đề khớp với lời nói hơn.
+- **Dấu câu:** Đã sửa quy tắc dấu nháy ở tên riêng, mở rộng danh sách địa danh được nhận biết.
+- **Giới thiệu và giấy phép:** Trong Cài đặt có mục Giới thiệu hiển thị phiên bản và liên kết. Harfiyen giờ dùng giấy
+  phép MIT.
+- **Di động:** Trên điện thoại, các nút model, CPU và cài đặt được gom vào một menu **⋯**.
+- **Sửa lỗi:** Trên Safari không xóa được project, đã sửa. Xác nhận xóa project giờ được hỏi ngay trong danh sách, không
+  còn ở cửa sổ bật lên của trình duyệt. File model đã tải được kiểm tra trước khi dùng; file bị hỏng hoặc tải dở được
+  tải lại.
 
-## v0.2.0 (12 Ekim 2026)
+## v0.2.0 (12 tháng 10, 2026)
 
-- **Seslendirme:** Transkript, [EMA Lightning](https://huggingface.co/canberkkkkkk/ema-lightning) ya da
-  [Antalia Mini](https://huggingface.co/cloud0day3/antalia-mini) ile yapay bir Türkçe sesle yeniden okunur.
-  Her satır kendi zamanında başlar. Oynatıcı ve altyazılı video yapay sesi kullanabilir, ses WAV olarak da
-  indirilebilir.
-- **Bul ve değiştir (⌘F / Ctrl+F):** Yanlış tanınan bir kelimeyi ya da ismi bütün transkriptte tek seferde
-  düzelt. Büyük/küçük harfe bakmaz, Türkçe harfleri doğru eşler; istersen yalnızca tam kelimeleri bulur.
-  Değiştirme tek adımda geri alınır.
-- **SRT ve VTT açma:** Hazır altyazıyı aç, stilini seç, videoya yaz. Açık bir video varsa altyazı ona
-  bağlanır. Altyazının satırları ve zamanları korunur; düzeltip yeniden SRT ya da VTT olarak indirebilirsin.
-  Eski Windows araçlarıyla kaydedilmiş Türkçe dosyalar da doğru okunur.
+- **Lồng tiếng:** Transcript được đọc lại bằng giọng nhân tạo tiếng Thổ Nhĩ Kỳ với
+  [EMA Lightning](https://huggingface.co/canberkkkkkk/ema-lightning) hoặc
+  [Antalia Mini](https://huggingface.co/cloud0day3/antalia-mini). Mỗi dòng bắt đầu đúng thời điểm của nó. Trình phát và
+  video có phụ đề có thể dùng giọng nhân tạo, âm thanh cũng tải được dạng WAV.
+- **Tìm và thay thế (⌘F / Ctrl+F):** Sửa một từ hoặc tên bị nhận dạng sai trong toàn bộ transcript chỉ một lần. Không
+  phân biệt chữ hoa/thường, khớp đúng chữ cái tiếng Thổ Nhĩ Kỳ; nếu muốn có thể chỉ tìm nguyên từ. Thay thế được hoàn
+  tác trong một bước.
+- **Mở SRT và VTT:** Mở phụ đề có sẵn, chọn kiểu, ghi vào video. Nếu đang mở một video, phụ đề được gắn vào video đó.
+  Dòng và thời gian của phụ đề được giữ nguyên; bạn có thể sửa rồi tải lại dạng SRT hoặc VTT. File tiếng Thổ Nhĩ Kỳ
+  được lưu bằng các công cụ Windows cũ cũng được đọc đúng.
 
-## v0.1.0 (11 Ekim 2026)
+## v0.1.0 (11 tháng 10, 2026)
 
-İlk herkese açık sürüm. Harfiyen, Türkçe konuşmayı tarayıcıda yazıya döker ve altyazıyı videonun içine
-yazar. Ses ve video bilgisayarından çıkmaz.
+Bản phát hành công khai đầu tiên. Harfiyen chuyển lời nói tiếng Thổ Nhĩ Kỳ thành văn bản ngay trong trình duyệt và ghi
+phụ đề vào video. Âm thanh và video không rời khỏi máy tính của bạn.
 
-- **Tarayıcıda yazıya döküm:** [seda-v0.1](https://huggingface.co/atasoglu/seda-v0.1) modeli ekran
-  kartında (WebGPU) çalışır. WebGPU yoksa işlemciye geçilebilir.
-- **Whisper Turbo ve Whisper Turbo Hafif:** Daha az hata yapar, noktalamayı ve rakamları kendisi yazar.
-  Yalnızca dosyalarda ve WebGPU ile çalışır.
-- **Dosyalar:** MP4, MOV, MKV, WebM, MP3, M4A, WAV, FLAC, OGG. Uzun dosyalar parça parça işlenir.
-- **Canlı mikrofon:** Konuşurken kelimeler yaklaşık bir saniye sonra belirir (Seda modeliyle).
-- **Otomatik noktalama ve büyük harf:** Özel ad eklerine kesme işareti de eklenir ("İstanbul'da").
-  ⌘Z / Ctrl+Z ile geri alınabilir.
-- **Altyazı stilleri:** Altyazılı video olarak dışa aktarılabilir.
-- **Projeler:** Kaydedilir, sonra kaldığın yerden açılır.
+- **Chuyển thành văn bản trong trình duyệt:** Model [seda-v0.1](https://huggingface.co/atasoglu/seda-v0.1) chạy trên
+  card đồ họa (WebGPU). Nếu không có WebGPU có thể chuyển sang CPU.
+- **Whisper Turbo và Whisper Turbo Lite:** Ít lỗi hơn, tự viết dấu câu và chữ số. Chỉ chạy với file và với WebGPU.
+- **File:** MP4, MOV, MKV, WebM, MP3, M4A, WAV, FLAC, OGG. File dài được xử lý từng phần.
+- **Micro trực tiếp:** Khi nói, các từ hiện ra sau khoảng một giây (với model Seda).
+- **Tự động thêm dấu câu và chữ hoa:** Dấu nháy cũng được thêm vào hậu tố của tên riêng ("İstanbul'da").
+  Có thể hoàn tác bằng ⌘Z / Ctrl+Z.
+- **Kiểu phụ đề:** Có thể xuất thành video có phụ đề.
+- **Project:** Được lưu, sau đó mở lại từ chỗ bạn đã dừng.

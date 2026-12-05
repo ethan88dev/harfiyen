@@ -66,7 +66,7 @@ async function builtPage(progress: Progress): Promise<string> {
   const cache = join(home, "render-host");
   const dir = join(cache, sourceStamp());
   if (existsSync(join(dir, PAGE))) return dir;
-  progress(0, "video yazıcı derleniyor (ilk kullanım)");
+  progress(0, "đang build trình ghi video (lần dùng đầu)");
   const { build } = await import("vite");
   await build({
     root: repo,
@@ -177,7 +177,7 @@ export async function renderInChrome(job: BurnJob, inputs: Inputs, output: strin
     mkdirSync(dirname(output), { recursive: true });
     fd = openSync(part, "w");
   } catch (e) {
-    throw new Error(`Çıktı dosyası yazılamıyor (${output}): ${e instanceof Error ? e.message : e}`);
+    throw new Error(`Không ghi được file đầu ra (${output}): ${e instanceof Error ? e.message : e}`);
   }
   const out = createWriteStream(part, { fd });
   let writeError: Error | null = null;
@@ -201,7 +201,7 @@ export async function renderInChrome(job: BurnJob, inputs: Inputs, output: strin
     .catch(async (e) => {
       server.close();
       await drop();
-      throw new Error(`Chrome açılamadı (${chrome}): ${e instanceof Error ? e.message : e}`);
+      throw new Error(`Không mở được Chrome (${chrome}): ${e instanceof Error ? e.message : e}`);
     });
   const sig = signal();
   const onAbort = () => void browser.close().catch(() => {});
@@ -224,13 +224,13 @@ export async function renderInChrome(job: BurnJob, inputs: Inputs, output: strin
       last = Date.now();
       if (share - shown >= 0.01) {
         shown = share;
-        progress(share, "video yazılıyor");
+        progress(share, "đang ghi video");
       }
     });
     await page.goto(`${url}/${PAGE}`);
     await page.waitForFunction(() => typeof (window as unknown as { burn?: unknown }).burn === "function", { timeout: 60_000 }).catch(() => {
       if (sig?.aborted) throw new Error(CANCELLED);
-      throw new Error(`Video yazıcı sayfası açılmadı${pageError ? `: ${pageError}` : ""}.`);
+      throw new Error(`Không mở được trang ghi video${pageError ? `: ${pageError}` : ""}.`);
     });
     const watchdog = setInterval(() => {
       if (Date.now() - last > STUCK_MS) void browser.close();
@@ -242,7 +242,7 @@ export async function renderInChrome(job: BurnJob, inputs: Inputs, output: strin
       return result;
     } catch (e) {
       if (sig?.aborted) throw new Error(CANCELLED);
-      throw new Error(`Chrome'da video yazılamadı: ${(e instanceof Error ? e.message : String(e)).replace(/^Error: /, "")}`);
+      throw new Error(`Không ghi được video trong Chrome: ${(e instanceof Error ? e.message : String(e)).replace(/^Error: /, "")}`);
     } finally {
       clearInterval(watchdog);
     }
@@ -258,9 +258,9 @@ export async function renderInChrome(job: BurnJob, inputs: Inputs, output: strin
     if (ok && !failed) renameSync(part, output);
     else rmSync(part, { force: true });
     // The video was drawn but not all of it reached the disk.
-    if (ok && failed) throw new Error(`Çıktı dosyası yazılamadı (${output}): ${failed.message}`);
+    if (ok && failed) throw new Error(`Không ghi được file đầu ra (${output}): ${failed.message}`);
   }
 }
 
 export const missingChrome = () =>
-  "Chrome bulunamadı. Cam, aura ve kinetik stiller uygulamanın kendi çizimini kullanır ve Chrome ister; Chrome kurulu değilse kur, başka bir yerdeyse yolunu CHROME ortam değişkeniyle ver.";
+  "Không tìm thấy Chrome. Kiểu cam, aura và kinetic dùng cách vẽ của chính ứng dụng và cần Chrome; nếu chưa cài Chrome hãy cài, nếu ở chỗ khác hãy truyền đường dẫn qua biến môi trường CHROME.";

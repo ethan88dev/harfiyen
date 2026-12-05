@@ -350,9 +350,9 @@ export function DubPanel({
             rows={5}
             className="block w-full resize-y rounded-ui border border-line bg-bg px-2.5 py-2 text-[13px] leading-[1.55] text-fg outline-none focus:border-cini disabled:opacity-45 [font-family:inherit]"
             placeholder={
-              voice.lang === "tr"
-                ? "Okunacak metni buraya yaz ya da yapıştır…"
-                : "Write or paste the text to read aloud…"
+              voice.lang === "en"
+                ? "Write or paste the text to read aloud…"
+                : "Viết hoặc dán văn bản cần đọc vào đây…"
             }
             value={customText}
             disabled={working}

@@ -136,7 +136,17 @@ export function Select<T extends string>({
       const t = typed.current;
       t.text = now - t.at < 700 ? t.text + e.key : e.key;
       t.at = now;
-      const i = options.findIndex((o) => o.label.toLocaleLowerCase(locale).startsWith(t.text.toLocaleLowerCase(locale)));
+      const want = t.text.toLocaleLowerCase(locale);
+      const labels = options.map((o) => o.label.toLocaleLowerCase(locale));
+      // Labels that all open with the same words ("Tiếng Anh", "Tiếng Đức") are also matched by what follows.
+      const shared = labels.reduce((p, l) => {
+        while (p && !l.startsWith(p)) {
+          const cut = p.lastIndexOf(" ", p.length - 2) + 1;
+          p = cut < p.length ? p.slice(0, cut) : "";
+        }
+        return p;
+      }, labels[0] ?? "");
+      const i = labels.findIndex((l) => l.startsWith(want) || (shared.endsWith(" ") && l.slice(shared.length).startsWith(want)));
       if (i >= 0) setActive(i);
     } else return;
     e.preventDefault();

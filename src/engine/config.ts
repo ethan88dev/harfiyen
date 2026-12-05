@@ -51,7 +51,7 @@ export interface DecodeOptions {
   maxActivePaths: number;
   lmScale: number;
   lodrScale: number;
-  /** Words to expect ("Özel kelimeler"), as written: the transducers favour them, Whisper reads them first. */
+  /** Words to expect ("Từ riêng"), as written: the transducers favour them, Whisper reads them first. */
   hotwords?: string[];
 }
 

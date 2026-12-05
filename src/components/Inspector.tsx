@@ -237,7 +237,7 @@ export function Inspector({
   // Whisper punctuates by itself: the section is for Seda, or for a Seda transcript that is open.
   const sedaJob = !!job && !modelInfo(job.model).punctuates;
   const showPunct = !info.punctuates || sedaJob;
-  // A dry run on the open transcript: how many words "Şimdi uygula" would change.
+  // A dry run on the open transcript: how many words "Áp dụng ngay" would change.
   const numberChanges = useMemo(() => {
     if (!job || job.status !== "done" || numberMode === "keep") return 0;
     const before = new Set(job.words);

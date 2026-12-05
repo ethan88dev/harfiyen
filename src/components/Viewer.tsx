@@ -255,7 +255,7 @@ export function Viewer({
     [settings.kinetic, ground],
   );
   // The stage (and the captions it replaces) follows in a deferred render: building it can take a
-  // moment (Fizik works out its whole fall), so the switch shows at once, with "Hazırlanıyor…".
+  // moment (Fizik works out its whole fall), so the switch shows at once, with "Đang chuẩn bị…".
   const stageSettings = useDeferredValue(kineticSettings);
   // Only for what builds a stage anew (palette and font are quick): shown at once, since a delay
   // could not run out while the build holds the page.
@@ -412,7 +412,7 @@ export function Viewer({
           levels = relativeLive.current.apply({ ...sm, punch }, dt);
         }
         const time = live ? (performance.now() - auraClock.current) / 1000 : t;
-        // Ufuk and Sırtlar draw the last seconds: from the bands, or from what the microphone gave so far.
+        // Ufuk and Sırtlar (style names) draw the last seconds: from the bands, or from what the microphone gave so far.
         let history: Float32Array | undefined;
         if (live) liveHistory.current.push(time, levels);
         if (usesHistory(auraStyleRef.current)) {

@@ -31,7 +31,7 @@ function run(cmd: string, args: string[]): Promise<string> {
     let err = "";
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (err += d));
-    p.on("error", (e) => reject(new Error(`ffprobe çalıştırılamadı (${cmd}): ${e.message}`)));
+    p.on("error", (e) => reject(new Error(`không chạy được ffprobe (${cmd}): ${e.message}`)));
     p.on("close", (code) => (code === 0 ? resolve(out) : reject(new Error(`ffprobe hata verdi: ${err.trim().split("\n").slice(-3).join(" ")}`))));
   });
 }
@@ -80,7 +80,7 @@ export async function* pcmChunks(file: string, start = 0, end?: number, rate = 1
   let err = "";
   p.stderr.on("data", (d) => (err += d));
   const exited = new Promise<number>((resolve, reject) => {
-    p.on("error", (e) => reject(new Error(`ffmpeg çalıştırılamadı (${FFMPEG}): ${e.message}`)));
+    p.on("error", (e) => reject(new Error(`không chạy được ffmpeg (${FFMPEG}): ${e.message}`)));
     p.on("close", (code) => resolve(code ?? 1));
   });
   // Pipe reads end anywhere: keep the bytes of a half sample for the next read.
@@ -103,7 +103,7 @@ export async function* pcmChunks(file: string, start = 0, end?: number, rate = 1
   }
   throwIfCancelled();
   const code = await exited;
-  if (code !== 0 && code !== null) throw new Error(`Ses çözülemedi: ${err.trim().split("\n").slice(-2).join(" ")}`);
+  if (code !== 0 && code !== null) throw new Error(`Không giải mã được âm thanh: ${err.trim().split("\n").slice(-2).join(" ")}`);
 }
 
 /** ffmpeg with `-progress`: calls onProgress with the seconds of output written so far. */
@@ -130,7 +130,7 @@ export function ffmpeg(args: string[], onProgress?: (seconds: number) => void): 
     });
     p.on("error", (e) => {
       sig?.removeEventListener("abort", onAbort);
-      reject(new Error(`ffmpeg çalıştırılamadı (${FFMPEG}): ${e.message}`));
+      reject(new Error(`không chạy được ffmpeg (${FFMPEG}): ${e.message}`));
     });
     p.on("close", (code) => {
       sig?.removeEventListener("abort", onAbort);
@@ -158,7 +158,7 @@ export async function* rgbaFrames(file: string, start: number, end: number, fps:
   let err = "";
   p.stderr.on("data", (d) => (err += d));
   const exited = new Promise<number>((resolve, reject) => {
-    p.on("error", (e) => reject(new Error(`ffmpeg çalıştırılamadı (${FFMPEG}): ${e.message}`)));
+    p.on("error", (e) => reject(new Error(`không chạy được ffmpeg (${FFMPEG}): ${e.message}`)));
     p.on("close", (code) => resolve(code ?? 1));
   });
   const size = width * height * 4;
@@ -178,5 +178,5 @@ export async function* rgbaFrames(file: string, start: number, end: number, fps:
   }
   throwIfCancelled();
   const code = await exited;
-  if (code !== 0 && code !== null) throw new Error(`Görüntü çözülemedi: ${err.trim().split("\n").slice(-2).join(" ")}`);
+  if (code !== 0 && code !== null) throw new Error(`Không giải mã được hình: ${err.trim().split("\n").slice(-2).join(" ")}`);
 }

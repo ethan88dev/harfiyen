@@ -107,7 +107,7 @@ export async function placeLines(
   minStart = 0,
   ctx?: (line: number) => SpeakContext,
 ): Promise<{ clips: DubClip[]; overflow: DubOverflow | null }> {
-  progress(0, "ses yükleniyor");
+  progress(0, "đang nạp giọng");
   const voiceOf = typeof voice === "function" ? voice : () => voice;
   // What a line is read with: its model (each loaded once), and the speed limits that model allows.
   const reader = async (line: number) => {

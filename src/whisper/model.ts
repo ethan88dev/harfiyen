@@ -54,7 +54,7 @@ export class WhisperModel {
   /** The language token the prompt asks for; Turkish unless a recognizer says otherwise. */
   language: number;
   /**
-   * Text tokens read before each window ("Özel kelimeler"): Whisper takes them for what was said before and
+   * Text tokens read before each window ("Từ riêng"): Whisper takes them for what was said before and
    * spells names the way they are written there.
    */
   context: number[] = [];

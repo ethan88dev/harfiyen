@@ -81,7 +81,7 @@ async function heavy(tool: string, extra: Extra, background: boolean | undefined
       .sendNotification({ method: "notifications/progress", params: { progressToken: token, progress: Math.round(j.progress * 100), total: 100, message: j.message } } as never)
       .catch(() => {});
   });
-  if (background) return text(`İş başlatıldı: ${job.id}. İlerlemesi job_status ile sorulabilir, cancel_job ile durdurulabilir.`);
+  if (background) return text(`Đã bắt đầu job: ${job.id}. Xem tiến độ bằng job_status, dừng bằng cancel_job.`);
   const onAbort = () => jobs.cancel(job.id);
   extra.signal?.addEventListener("abort", onAbort, { once: true });
   const finished = await done.finally(() => extra.signal?.removeEventListener("abort", onAbort));
@@ -91,7 +91,7 @@ async function heavy(tool: string, extra: Extra, background: boolean | undefined
 
 const view = (t: Transcript, language: "transcript" | "translation" = "transcript"): Word[] => {
   if (language === "translation") {
-    if (!t.translation) throw new Error("Bu transkriptin çevirisi yok; önce translate çalıştırılmalı.");
+    if (!t.translation) throw new Error("Transcript này chưa có bản dịch; hãy chạy translate trước.");
     return labelWords(t.translation.words, t.speakers);
   }
   return labelWords(t.words, t.speakers);
@@ -105,13 +105,13 @@ const summary = (t: Transcript) => {
   const words = t.range && inSpan !== t.words.length ? `${inSpan}/${t.words.length} kelime` : `${t.words.length} kelime`;
   const cutCount = t.words.filter((w) => w.cut).length;
   const gapCount = t.words.filter((w) => w.cutGap).length;
-  const cuts = cutCount || gapCount ? ` (${[cutCount && `${cutCount} kelime kesik`, gapCount && `${gapCount} boşluk kısaltıldı`].filter(Boolean).join(", ")})` : "";
+  const cuts = cutCount || gapCount ? ` (${[cutCount && `${cutCount} từ bị cắt`, gapCount && `${gapCount} khoảng lặng đã rút ngắn`].filter(Boolean).join(", ")})` : "";
   const bleepCount = t.words.filter((w) => w.bleep).length;
   const bleeps = bleepCount ? ` (${bleepCount} kelime bip'li)` : "";
   const span = t.range ? `  ${clock(t.range.start)}–${clock(t.range.end)}/${clock(t.duration)}` : `  ${clock(t.duration)}`;
   return (
     `${t.id}  ${t.name}  ${words}${cuts}${bleeps}${span}  ${t.lang}${t.model ? `  ${t.model}` : ""}` +
-    `${t.translation ? (stale(t) ? "  çeviri eski" : "  çeviri var") : ""}${t.speakers ? `  ${t.speakers.names.length} konuşmacı` : ""}`
+    `${t.translation ? (stale(t) ? "  bản dịch cũ" : "  có bản dịch") : ""}${t.speakers ? `  ${t.speakers.names.length} người nói` : ""}`
   );
 };
 
@@ -161,23 +161,23 @@ function render(t: Transcript, format: "lines" | "text" | "srt" | "vtt" | "json"
   }
 }
 
-const trimmed = (s: string, max: number) => (s.length > max ? `${s.slice(0, max)}\n… (${s.length - max} karakter daha var; max_chars artırılabilir)` : s);
+const trimmed = (s: string, max: number) => (s.length > max ? `${s.slice(0, max)}\n… (${s.length - max} ký tự nữa; có thể tăng max_chars)` : s);
 
 const Format = z.enum(["lines", "text", "srt", "vtt", "json"]);
 const SPEECH_LANGS_HELP = SPEECH_CODES.map((c) => `${c}: ${LANG_NAMES[c]}`).join(", ");
 const MT_CODES = MT_LANGS as unknown as [string, ...string[]];
 const Language = z.enum(["transcript", "translation"]).default("transcript");
-const Background = z.boolean().optional().describe("true: iş arka planda sürer, job_status ile sorulur");
+const Background = z.boolean().optional().describe("true: job chạy nền, xem bằng job_status");
 
 server.registerTool(
   "status",
   {
     title: "Durum",
-    description: "Hangi modellerin diskte olduğunu, indirilebilecek eksik modelleri (boyutlarıyla), ffmpeg'in kurulu olup olmadığını ve kayıtlı transkriptleri gösterir.",
+    description: "Cho biết model nào đã có trên đĩa, các model còn thiếu có thể tải về (kèm dung lượng), ffmpeg đã được cài chưa và các transcript đã lưu.",
     inputSchema: {},
   },
   async () => {
-    const ok = await probe("/dev/null").then(() => true, (e: Error) => !/çalıştırılamadı/.test(e.message));
+    const ok = await probe("/dev/null").then(() => true, (e: Error) => !/không chạy được/.test(e.message));
     const m = installed();
     return text(
       JSON.stringify(
@@ -201,42 +201,42 @@ server.registerTool(
   {
     title: "Modelleri indir",
     description:
-      "Eksik modelleri model sunucusundan bu bilgisayara indirir (status eksik olanları boyutlarıyla listeler). İndirme yüzlerce MB olabilir; " +
-      "KULLANICI KABUL ETMEDEN indirme. İstemci kullanıcıya soru sorabiliyorsa araç onayı kendisi sorar; sormuyorsa önce kullanıcıya sor, kabul ederse onay: true ile çağır. " +
-      "onay verilmeden çağrılırsa yalnızca ne indirileceğini ve boyutunu söyler.",
+      "Tải các model còn thiếu từ model server về máy này (status liệt kê model thiếu kèm dung lượng). Dung lượng tải có thể lên tới hàng trăm MB; " +
+      "KHÔNG tải khi NGƯỜI DÙNG CHƯA ĐỒNG Ý. Nếu client hỏi được người dùng, tool sẽ tự hỏi xác nhận; nếu không, hãy hỏi người dùng trước, đồng ý thì gọi với onay: true. " +
+      "Nếu gọi mà không có onay, tool chỉ cho biết sẽ tải gì và dung lượng bao nhiêu.",
     inputSchema: {
-      models: z.array(z.enum(UNIT_IDS)).min(1).describe("İndirilecek modeller: " + Object.values(UNITS).map((u) => `${u.id} (${u.name}, ~${u.mb} MB)`).join("; ")),
-      onay: z.boolean().optional().describe("Kullanıcı bu indirmeyi açıkça kabul ettiyse true"),
+      models: z.array(z.enum(UNIT_IDS)).min(1).describe("Các model cần tải: " + Object.values(UNITS).map((u) => `${u.id} (${u.name}, ~${u.mb} MB)`).join("; ")),
+      onay: z.boolean().optional().describe("true nếu người dùng đã đồng ý rõ ràng với lần tải này"),
       background: Background,
     },
   },
   async (a, extra) => {
     try {
       const p = await plan(a.models);
-      if (!p.units.length) return text("İstenen modellerin hepsi zaten kurulu.");
+      if (!p.units.length) return text("Tất cả model được yêu cầu đều đã được cài.");
       const mb = Math.ceil(p.bytes / 1e6);
       const list = p.units.map((u) => `- ${u.name} (~${u.mb} MB)`).join("\n");
-      const summary = `${list}\nToplam yaklaşık ${mb} MB, şuraya indirilir: ${p.root}`;
+      const summary = `${list}\nTổng cộng khoảng ${mb} MB, sẽ tải vào: ${p.root}`;
       let agreed = false;
       if (server.server.getClientCapabilities()?.elicitation) {
         // The client asks the user itself, so the answer does not pass through the model.
         try {
           const r = await server.server.elicitInput({
-            message: `Şu modeller indirilsin mi?\n${summary}`,
-            requestedSchema: { type: "object", properties: { onay: { type: "boolean", title: "İndir", description: `${mb} MB indirilecek` } }, required: ["onay"] },
+            message: `Tải các model sau?\n${summary}`,
+            requestedSchema: { type: "object", properties: { onay: { type: "boolean", title: "Tải về", description: `Sẽ tải ${mb} MB` } }, required: ["onay"] },
           });
-          if (r.action !== "accept" || r.content?.onay !== true) return text("Kullanıcı indirmeyi kabul etmedi; hiçbir şey indirilmedi.");
+          if (r.action !== "accept" || r.content?.onay !== true) return text("Người dùng không đồng ý tải; chưa tải gì cả.");
           agreed = true;
         } catch {
           // The client could not show the question; fall back to asking through the conversation.
         }
       }
       if (!agreed && a.onay !== true) {
-        return text(`İndirme için kullanıcının onayı gerekiyor:\n${summary}\nKullanıcıya sor; kabul ederse bu aracı aynı modellerle onay: true vererek yeniden çağır. Hiçbir şey indirilmedi.`);
+        return text(`Cần người dùng đồng ý để tải:\n${summary}\nHãy hỏi người dùng; nếu đồng ý, gọi lại tool này với cùng các model và onay: true. Chưa tải gì cả.`);
       }
       return await heavy("download_models", extra, a.background, async (report) => {
         await download(p, report);
-        return `İndirildi:\n${list}`;
+        return `Đã tải:\n${list}`;
       });
     } catch (e) {
       return fail(e);
@@ -247,23 +247,23 @@ server.registerTool(
 server.registerTool(
   "transcribe",
   {
-    title: "Yazıya dök",
+    title: "Chuyển thành văn bản",
     description:
-      "Bir ses ya da video dosyasını kelime zamanlı yazıya döker. Seda çıktısına noktalama ve büyük harf eklenir, sayılar yazılır. Whisper CPU'da yavaştır (gerçek zamandan uzun sürebilir). Sonuç bir transkript kimliğidir; diğer araçlar onunla çalışır.",
+      "Chuyển một file âm thanh hoặc video thành văn bản có thời gian từng từ. Kết quả của Seda được thêm dấu câu, chữ hoa và viết số. Whisper chạy chậm trên CPU (có thể lâu hơn thời gian thực). Kết quả là một ID transcript; các tool khác làm việc với ID đó.",
     inputSchema: {
-      file: z.string().describe("Ses ya da video dosyasının yolu"),
-      model: z.enum(["seda", "mihu", "duyu", "whisper-turbo", "whisper-turbo-q4"]).default("seda").describe("seda ve mihu (hızlı, küçük) ile duyu yalnızca Türkçe; Whisper 31 dilde yazıya döker"),
-      lang: z.enum(SPEECH_CODES).default("tr").describe(`Videodaki dil (${SPEECH_LANGS_HELP}); Türkçe dışındakini yalnızca Whisper bilir`),
-      accuracy: z.enum(["fast", "balanced", "best"]).default("best").describe("Yalnızca Seda: Hızlı, Dengeli, En doğru"),
-      start: z.number().min(0).optional().describe("Başlangıç, saniye"),
-      end: z.number().min(0).optional().describe("Bitiş, saniye"),
-      punctuate: z.boolean().default(true).describe("Noktalama ve büyük harf (Seda için)"),
-      numbers: z.enum(["rule", "all", "keep"]).default("rule").describe("rule: 1–9 yazıyla, 10 ve üstü rakamla; all: hepsi rakam; keep: dokunma"),
+      file: z.string().describe("Đường dẫn file âm thanh hoặc video"),
+      model: z.enum(["seda", "mihu", "duyu", "whisper-turbo", "whisper-turbo-q4"]).default("seda").describe("seda, mihu (nhanh, nhỏ) và duyu chỉ hỗ trợ tiếng Thổ Nhĩ Kỳ; Whisper hỗ trợ 31 ngôn ngữ"),
+      lang: z.enum(SPEECH_CODES).default("tr").describe(`Ngôn ngữ trong video (${SPEECH_LANGS_HELP}); ngoài tiếng Thổ Nhĩ Kỳ chỉ Whisper hỗ trợ`),
+      accuracy: z.enum(["fast", "balanced", "best"]).default("best").describe("Chỉ Seda: Nhanh, Cân bằng, Chính xác nhất"),
+      start: z.number().min(0).optional().describe("Bắt đầu, giây"),
+      end: z.number().min(0).optional().describe("Kết thúc, giây"),
+      punctuate: z.boolean().default(true).describe("Dấu câu và chữ hoa (cho Seda)"),
+      numbers: z.enum(["rule", "all", "keep"]).default("rule").describe("rule: 1–9 viết bằng chữ, từ 10 trở lên bằng chữ số; all: tất cả bằng chữ số; keep: giữ nguyên"),
       terms: z
-        .array(z.object({ text: z.string().describe("Yazılışı: \"Losomatirid\", \"iPhone\", \"Özcan Çelik\""), heard: z.array(z.string()).optional().describe("Modelin yanlış yazdığı biçimler (\"lo so ma tirit\"); yazıya dökümden sonra text ile değiştirilir") }))
+        .array(z.object({ text: z.string().describe("Cách viết: \"Losomatirid\", \"iPhone\", \"Özcan Çelik\""), heard: z.array(z.string()).optional().describe("Các dạng model viết sai (\"lo so ma tirit\"); sau khi chuyển xong sẽ được thay bằng text") }))
         .max(300)
         .optional()
-        .describe("Özel kelimeler: modelin bilmediği isim ve terimler. Model bunları beklenen kelime olarak alır; döküm bitince yanlış yazılışlar düzeltilir, Türkçede addan sonraki ek kesmeyle yazılır (\"Harfiyen'in\"). Projeye kaydedilir, export_project ile uygulamaya geçer"),
+        .describe("Từ riêng: tên và thuật ngữ model không biết. Model coi đây là các từ được mong đợi; khi chuyển xong, cách viết sai được sửa, trong tiếng Thổ Nhĩ Kỳ hậu tố sau tên được viết với dấu nháy (\"Harfiyen'in\"). Được lưu vào project và chuyển sang ứng dụng bằng export_project"),
       name: z.string().optional(),
       background: Background,
     },
@@ -286,7 +286,7 @@ server.registerTool(
         ...(terms && { app: { terms } }),
       });
       const lines = render(t, "lines", "transcript");
-      const note = terms ? `\nÖzel kelimeler: ${terms.length} kelime, ${fixes} yerde düzeltildi.` : "";
+      const note = terms ? `\nTừ riêng: ${terms.length} từ, đã sửa ở ${fixes} chỗ.` : "";
       return `${summary(t)}${note}\n\n${trimmed(lines, 4000)}`;
     }),
 );
@@ -294,11 +294,11 @@ server.registerTool(
 server.registerTool(
   "import_subtitles",
   {
-    title: "SRT / VTT aç",
-    description: "Hazır bir SRT ya da VTT dosyasını transkript olarak açar. Satırlar ve zamanlar korunur. İstenirse video için source verilir.",
+    title: "Mở SRT / VTT",
+    description: "Mở một file SRT hoặc VTT có sẵn làm transcript. Các dòng và thời gian được giữ nguyên. Có thể truyền source cho video nếu muốn.",
     inputSchema: {
       path: z.string(),
-      source: z.string().optional().describe("Altyazının ait olduğu video ya da ses dosyası"),
+      source: z.string().optional().describe("File video hoặc âm thanh của phụ đề này"),
       lang: z.enum(SPEECH_CODES).default("tr"),
     },
   },
@@ -325,19 +325,19 @@ server.registerTool(
 server.registerTool(
   "import_project",
   {
-    title: "Harfiyen projesi aç",
+    title: "Mở project Harfiyen",
     description:
-      "Web uygulamasında kaydedilmiş bir .harfiyen proje dosyasını transkript olarak açar: kelimeler, çeviri, konuşmacılar ve bölüm seçimi gelir. Medya dosyası projede yoktur; source verilmezse dosyanın yanında projenin kayıtlı medya adı aranır, bulunamazsa set_source ile verilir. Uygulamanın altyazı stili ve kadrajı saklanır, projeyi geri yazarken kaybolmaz.",
+      "Mở một file project .harfiyen đã lưu trong ứng dụng web làm transcript: gồm các từ, bản dịch, người nói và đoạn đã chọn. Project không chứa file media; nếu không truyền source, tên media đã lưu của project sẽ được tìm cạnh file, không thấy thì truyền bằng set_source. Kiểu phụ đề và khung hình của ứng dụng được giữ lại, không mất khi ghi project trở lại.",
     inputSchema: {
-      path: z.string().describe(".harfiyen dosyasının yolu"),
-      source: z.string().optional().describe("Projenin ses ya da video dosyası"),
+      path: z.string().describe("Đường dẫn file .harfiyen"),
+      source: z.string().optional().describe("File âm thanh hoặc video của project"),
     },
   },
   async (a) => {
     try {
       const file = abs(a.path);
       const t = store.create(readProject(readFileSync(file, "utf8"), file, a.source ? abs(a.source) : undefined));
-      const note = t.source ? "" : "\nMedya dosyası bulunamadı: konuşmacı ayırma, boşluk kesme ve video için set_source gerekir.";
+      const note = t.source ? "" : "\nKhông tìm thấy file media: cần set_source để tách người nói, cắt khoảng lặng và tạo video.";
       return text(`${summary(t)}${note}`);
     } catch (e) {
       return fail(e);
@@ -348,8 +348,8 @@ server.registerTool(
 server.registerTool(
   "set_source",
   {
-    title: "Medya dosyasını bağla",
-    description: "Transkriptin ses ya da video dosyasını belirler (örneğin proje açılırken bulunamadıysa).",
+    title: "Gắn file media",
+    description: "Đặt file âm thanh hoặc video cho transcript (ví dụ khi không tìm thấy lúc mở project).",
     inputSchema: { id: z.string(), source: z.string() },
   },
   async (a) => {
@@ -357,11 +357,11 @@ server.registerTool(
       const t = store.load(a.id);
       const file = abs(a.source);
       const info = await probe(file);
-      if (!info.hasAudio) throw new Error("Bu dosyada ses kanalı yok.");
+      if (!info.hasAudio) throw new Error("File này không có kênh âm thanh.");
       t.source = file;
       t.duration = info.duration;
       store.save(t);
-      return text(`Bağlandı: ${file} (${clock(info.duration)})`);
+      return text(`Đã gắn: ${file} (${clock(info.duration)})`);
     } catch (e) {
       return fail(e);
     }
@@ -371,18 +371,18 @@ server.registerTool(
 server.registerTool(
   "set_range",
   {
-    title: "Bölüm seç",
+    title: "Chọn đoạn",
     description:
-      "Transkriptin üzerinde çalışılacak ve dışa aktarılacak bölümünü (kesitini) belirler; yeniden yazıya döküm yapmaz. Saniye olarak (start, end) ya da get_transcript lines / find_text çıktısındaki kelime sırasıyla (first ve last ya da count) verilir. render_captions, dub, plan_jump_cut, tell_speakers ve export_transcript yalnızca bu bölümü işler; clear=true bütün dosyaya döner. undo ile geri alınabilir.",
+      "Chọn đoạn của transcript sẽ được xử lý và xuất; không chuyển lại thành văn bản. Truyền theo giây (start, end) hoặc theo thứ tự từ trong kết quả get_transcript lines / find_text (first và last hoặc count). render_captions, dub, plan_jump_cut, tell_speakers và export_transcript chỉ xử lý đoạn này; clear=true quay về toàn bộ file. Hoàn tác được bằng undo.",
     inputSchema: {
       id: z.string(),
-      start: z.number().min(0).optional().describe("Başlangıç, saniye"),
-      end: z.number().min(0).optional().describe("Bitiş, saniye"),
-      first: z.number().int().min(0).optional().describe("Başlangıç kelimesinin sırası (0'dan)"),
-      last: z.number().int().min(0).optional().describe("Bitiş kelimesinin sırası (dahil)"),
-      count: z.number().int().min(1).optional().describe("first'ten itibaren kaç kelime (last yerine)"),
-      pad: z.number().min(0).default(0.15).describe("Kelime sırası (first) verildiğinde ilk kelimeden önce ve son kelimeden sonra bırakılacak pay, saniye"),
-      clear: z.boolean().default(false).describe("true: bölüm seçimini kaldırır, bütün dosyaya döner"),
+      start: z.number().min(0).optional().describe("Bắt đầu, giây"),
+      end: z.number().min(0).optional().describe("Kết thúc, giây"),
+      first: z.number().int().min(0).optional().describe("Thứ tự của từ bắt đầu (từ 0)"),
+      last: z.number().int().min(0).optional().describe("Thứ tự của từ kết thúc (bao gồm)"),
+      count: z.number().int().min(1).optional().describe("Số từ tính từ first (thay cho last)"),
+      pad: z.number().min(0).default(0.15).describe("Khoảng đệm trước từ đầu và sau từ cuối khi truyền thứ tự từ (first), giây"),
+      clear: z.boolean().default(false).describe("true: bỏ đoạn đã chọn, quay về toàn bộ file"),
     },
   },
   async (a) => {
@@ -390,11 +390,11 @@ server.registerTool(
       const t = store.load(a.id);
       const max = t.duration || (t.words.at(-1)?.end ?? 0);
       if (a.clear) {
-        if (!t.range) return text(`Zaten bütün dosya seçili (${clock(max)}).`);
-        store.checkpoint(t, "set_range (tümü)");
+        if (!t.range) return text(`Toàn bộ file đã được chọn sẵn (${clock(max)}).`);
+        store.checkpoint(t, "set_range (toàn bộ)");
         t.range = undefined;
         store.save(t);
-        return text(`Bölüm seçimi kaldırıldı.\n${summary(t)}`);
+        return text(`Đã bỏ đoạn đã chọn.\n${summary(t)}`);
       }
       let start = a.start;
       let end = a.end;
@@ -402,7 +402,7 @@ server.registerTool(
         if (!t.words.length) throw new Error("Transkriptte kelime yok.");
         const last = a.last ?? (a.count !== undefined ? a.first + a.count - 1 : a.first);
         if (a.first >= t.words.length || last >= t.words.length || last < a.first) {
-          throw new Error(`Kelime aralığı ${a.first}..${last} geçersiz (0..${t.words.length - 1}).`);
+          throw new Error(`Khoảng từ ${a.first}..${last} không hợp lệ (0..${t.words.length - 1}).`);
         }
         start = start ?? Math.max(0, t.words[a.first].start - a.pad);
         end = end ?? Math.min(max, t.words[last].end + a.pad);
@@ -412,10 +412,10 @@ server.registerTool(
       }
       const s = Math.max(0, start ?? t.range?.start ?? 0);
       const e = Math.min(max, end ?? t.range?.end ?? max);
-      if (e <= s) throw new Error(`Bitiş (${e.toFixed(2)} sn) başlangıçtan (${s.toFixed(2)} sn) büyük olmalı.`);
+      if (e <= s) throw new Error(`Kết thúc (${e.toFixed(2)} giây) phải lớn hơn bắt đầu (${s.toFixed(2)} giây).`);
       const whole = s <= 0.01 && e >= max - 0.01;
       const next = whole ? undefined : { start: Math.round(s * 1000) / 1000, end: Math.round(e * 1000) / 1000 };
-      store.checkpoint(t, next ? `set_range ${clock(next.start)}–${clock(next.end)}` : "set_range (tümü)");
+      store.checkpoint(t, next ? `set_range ${clock(next.start)}–${clock(next.end)}` : "set_range (toàn bộ)");
       t.range = next;
       store.save(t);
       const lines = render(t, "lines", "transcript");
@@ -429,13 +429,13 @@ server.registerTool(
 server.registerTool(
   "export_project",
   {
-    title: "Harfiyen projesi olarak kaydet",
+    title: "Lưu thành project Harfiyen",
     description:
-      "Transkripti web uygulamasının açabileceği bir .harfiyen proje dosyasına yazar. Medya dosyası projeye girmez; uygulamada projeyi açınca dosya yeniden bağlanır. Medya varsa ses dalgası ve aura verisi de hesaplanıp eklenir (bölüm seçilmiş transkriptlerde eklenmez).",
+      "Ghi transcript vào một file project .harfiyen mà ứng dụng web mở được. File media không nằm trong project; khi mở project trong ứng dụng, file sẽ được gắn lại. Nếu có media, dạng sóng âm thanh và dữ liệu aura cũng được tính và thêm vào (không thêm với transcript đã chọn đoạn).",
     inputSchema: {
       id: z.string(),
-      output: z.string().describe(`Yazılacak dosyanın yolu (${PROJECT_EXT})`),
-      waveform: z.boolean().default(true).describe("Medyadan dalga formu ve ses düzeyi hesapla"),
+      output: z.string().describe(`Đường dẫn file sẽ ghi (${PROJECT_EXT})`),
+      waveform: z.boolean().default(true).describe("Tính dạng sóng và mức âm lượng từ media"),
       background: Background,
     },
   },
@@ -446,21 +446,21 @@ server.registerTool(
       const wave = a.waveform && t.source && !t.range ? await waveformOf(t.source, t.duration, report) : undefined;
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, writeProject(t, wave));
-      return `Yazıldı: ${out}${wave ? "" : "\nDalga formu eklenmedi; uygulama medya bağlanınca kendisi okur."}`;
+      return `Đã ghi: ${out}${wave ? "" : "\nChưa thêm dạng sóng; ứng dụng sẽ tự đọc khi media được gắn."}`;
     }),
 );
 
 server.registerTool(
   "list_transcripts",
-  { title: "Transkriptler", description: "Kayıtlı transkriptleri listeler.", inputSchema: {} },
-  async () => text(store.list().map(summary).join("\n") || "Kayıtlı transkript yok."),
+  { title: "Các transcript", description: "Liệt kê các transcript đã lưu.", inputSchema: {} },
+  async () => text(store.list().map(summary).join("\n") || "Chưa có transcript nào được lưu."),
 );
 
 server.registerTool(
   "rename_transcript",
   {
-    title: "Transkripti yeniden adlandır",
-    description: "Transkriptin adını değiştirir (.harfiyen projesinde ve list_transcripts çıktısında görünür).",
+    title: "Đổi tên transcript",
+    description: "Đổi tên transcript (hiện trong project .harfiyen và kết quả của list_transcripts).",
     inputSchema: { id: z.string(), name: z.string().min(1) },
   },
   async (a) => {
@@ -479,7 +479,7 @@ server.registerTool(
   "delete_transcript",
   {
     title: "Transkripti sil",
-    description: "Kayıtlı bir transkripti, düzenleme geçmişini ve varsa seslendirme (dub) ses dosyasını diskten siler. Orijinal medya dosyasına dokunulmaz.",
+    description: "Xóa khỏi đĩa một transcript đã lưu, lịch sử chỉnh sửa và file âm thanh lồng tiếng (dub) nếu có. File media gốc không bị đụng đến.",
     inputSchema: { id: z.string() },
   },
   async (a) => {
@@ -498,19 +498,19 @@ server.registerTool(
   {
     title: "Transkripti oku",
     description:
-      "Transkripti okur. lines: her satırın kelime aralığı ve zamanıyla (edit_words ve set_range bu aralıklarla çalışır); text, srt, vtt, json de olur. Bölüm seçiliyse (set_range) yalnızca o bölümü verir, full=true bütün transkripti verir. language=translation çeviriyi verir.",
+      "Đọc transcript. lines: mỗi dòng kèm khoảng từ và thời gian (edit_words và set_range làm việc với các khoảng này); cũng có text, srt, vtt, json. Nếu đã chọn đoạn (set_range) thì chỉ trả về đoạn đó, full=true trả về toàn bộ transcript. language=translation trả về bản dịch.",
     inputSchema: {
       id: z.string(),
       format: Format.default("lines"),
       language: Language,
-      full: z.boolean().default(false).describe("true: bölüm seçimi olsa bile bütün transkripti gösterir"),
+      full: z.boolean().default(false).describe("true: hiện toàn bộ transcript dù đã chọn đoạn"),
       max_chars: z.number().int().positive().default(20000),
     },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
-      const warn = a.language === "translation" && stale(t) ? "Not: Transkript çeviriden sonra değişti; çeviri eski. translate ile yenilenir.\n\n" : "";
+      const warn = a.language === "translation" && stale(t) ? "Lưu ý: Transcript đã thay đổi sau khi dịch; bản dịch đã cũ. Làm mới bằng translate.\n\n" : "";
       return text(warn + trimmed(render(t, a.format, a.language, a.full), a.max_chars));
     } catch (e) {
       return fail(e);
@@ -521,14 +521,14 @@ server.registerTool(
 server.registerTool(
   "export_transcript",
   {
-    title: "Dışa aktar",
-    description: "Transkripti SRT, VTT, düz metin ya da kelime zamanlı JSON olarak dosyaya yazar. Bölüm seçiliyse (set_range) yalnızca o bölümü 0:00'dan başlayarak yazar; full=true bütün transkripti yazar.",
+    title: "Xuất",
+    description: "Ghi transcript ra file SRT, VTT, văn bản thuần hoặc JSON có thời gian từng từ. Nếu đã chọn đoạn (set_range) thì chỉ ghi đoạn đó, bắt đầu từ 0:00; full=true ghi toàn bộ transcript.",
     inputSchema: {
       id: z.string(),
       format: z.enum(["srt", "vtt", "text", "json"]),
       language: Language,
-      full: z.boolean().default(false).describe("true: bölüm seçimi olsa bile bütün transkripti yazar"),
-      output: z.string().describe("Yazılacak dosyanın yolu"),
+      full: z.boolean().default(false).describe("true: ghi toàn bộ transcript dù đã chọn đoạn"),
+      output: z.string().describe("Đường dẫn file sẽ ghi"),
     },
   },
   async (a) => {
@@ -537,7 +537,7 @@ server.registerTool(
       const out = abs(a.output);
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, render(t, a.format, a.language, a.full));
-      return text(`Yazıldı: ${out}`);
+      return text(`Đã ghi: ${out}`);
     } catch (e) {
       return fail(e);
     }
@@ -547,19 +547,19 @@ server.registerTool(
 server.registerTool(
   "edit_words",
   {
-    title: "Kelimeleri düzelt",
+    title: "Sửa từ",
     description:
-      "get_transcript lines çıktısındaki [ilk..son] aralığındaki kelimeleri verilen metinle değiştirir; değişmeyen kelimelerin zamanı korunur. Yazım hatası düzeltmek içindir; videodan kelime, cümle veya bölüm kesmek için cut_words kullanılmalı.",
+      "Thay các từ trong khoảng [đầu..cuối] của kết quả get_transcript lines bằng văn bản được truyền vào; thời gian của các từ không đổi được giữ nguyên. Dùng để sửa lỗi chính tả; để cắt từ, câu hoặc đoạn khỏi video hãy dùng cut_words.",
     inputSchema: { id: z.string(), first: z.number().int().min(0), count: z.number().int().min(1), text: z.string() },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
-      if (a.first >= t.words.length) throw new Error(`Kelime sırası ${a.first} aralık dışında (0..${t.words.length - 1}).`);
+      if (a.first >= t.words.length) throw new Error(`Thứ tự từ ${a.first} nằm ngoài khoảng (0..${t.words.length - 1}).`);
       store.checkpoint(t, `edit_words ${a.first}..${a.first + a.count - 1}`);
       t.words = replaceRange(t.words, a.first, a.count, a.text);
       store.save(t);
-      return text(`Güncellendi. ${summary(t)}`);
+      return text(`Đã cập nhật. ${summary(t)}`);
     } catch (e) {
       return fail(e);
     }
@@ -567,33 +567,33 @@ server.registerTool(
 );
 
 const CutRangeSchema = z.object({
-  first: z.number().int().min(0).optional().describe("Başlangıç kelimesinin sırası (0'dan)"),
-  last: z.number().int().min(0).optional().describe("Bitiş kelimesinin sırası (dahil)"),
-  count: z.number().int().min(1).optional().describe("first'ten itibaren kaç kelime (last yerine)"),
-  start: z.number().min(0).optional().describe("Başlangıç zamanı, saniye (kelime sırası yerine)"),
-  end: z.number().min(0).optional().describe("Bitiş zamanı, saniye"),
+  first: z.number().int().min(0).optional().describe("Thứ tự của từ bắt đầu (từ 0)"),
+  last: z.number().int().min(0).optional().describe("Thứ tự của từ kết thúc (bao gồm)"),
+  count: z.number().int().min(1).optional().describe("Số từ tính từ first (thay cho last)"),
+  start: z.number().min(0).optional().describe("Thời điểm bắt đầu, giây (thay cho thứ tự từ)"),
+  end: z.number().min(0).optional().describe("Thời điểm kết thúc, giây"),
 });
 
 server.registerTool(
   "cut_words",
   {
-    title: "Metinden kurgu (kelime, bölüm, boşluk ve çoklu klip kes)",
+    title: "Dựng từ văn bản (cắt từ, đoạn, khoảng lặng và nhiều clip)",
     description:
-      "Transkript üzerinden videoyu keser; kelimeler silinmez, üstü çizili (~kelime~) olarak işaretlenir ve render_captions / export_transcript çalışırken bu kısımlar tek seferde (single-pass) atlanıp kalanlar birleştirilir.\n" +
-      "- mode='keep_only': Videonun farklı yerlerinden birden fazla önemli bölümü seçip tek bir özet klip (ör. 30 sn Reels/Shorts) yapmak için kullanılır. Verilen ranges dışındaki tüm kelimeleri keser ve dış aralığı (range) ilk tutulan kelimeden son tutulan kelimeye daraltır; böylece render_captions tüm parçaları tek bir render geçişinde birleştirir.\n" +
-      "- mode='cut': Verilen ranges içindeki kelimeleri/cümleleri videodan çıkarır.\n" +
-      "- mode='restore': Verilen ranges içindeki kesilmiş kelimeleri geri getirir.\n" +
-      "- mode='reset': El ile yapılan tüm kelime ve boşluk kesimlerini sıfırlar.\n" +
-      "Ayrıca fillers=true ile tüm dolgu sesleri ('ııı', 'eee', 'hmm'), silences=true ile uzun sessizlikler, gap_before ile belirli kelimelerin önündeki sessizlikler tek çağrıda kısaltılabilir. undo ile geri alınır.",
+      "Cắt video dựa trên transcript; các từ không bị xóa mà được đánh dấu gạch ngang (~từ~), và khi chạy render_captions / export_transcript các phần này được bỏ qua trong một lượt (single-pass), phần còn lại được nối với nhau.\n" +
+      "- mode='keep_only': Dùng để chọn nhiều đoạn quan trọng ở các chỗ khác nhau trong video và làm một clip tóm tắt (ví dụ Reels/Shorts 30 giây). Cắt mọi từ nằm ngoài các ranges được truyền và thu hẹp khoảng ngoài (range) từ từ đầu tiên đến từ cuối cùng được giữ; nhờ đó render_captions nối tất cả các phần trong một lượt render.\n" +
+      "- mode='cut': Bỏ các từ/câu trong ranges được truyền khỏi video.\n" +
+      "- mode='restore': Khôi phục các từ đã cắt trong ranges được truyền.\n" +
+      "- mode='reset': Đặt lại mọi chỗ cắt từ và khoảng lặng làm bằng tay.\n" +
+      "Ngoài ra, có thể rút gọn trong một lần gọi: mọi âm đệm ('ııı', 'eee', 'hmm') bằng fillers=true, các khoảng lặng dài bằng silences=true, khoảng lặng trước các từ cụ thể bằng gap_before. Hoàn tác bằng undo.",
     inputSchema: {
       id: z.string(),
       mode: z.enum(["cut", "keep_only", "restore", "reset"]).default("cut"),
-      ranges: z.array(CutRangeSchema).optional().describe("Kesilecek veya tutulacak kelime/zaman aralıkları"),
-      fillers: z.boolean().optional().describe("true: tüm dolgu seslerini ('ııı', 'eee', 'hmm') keser; false: geri alır"),
-      silences: z.boolean().optional().describe("true: min_gap'ten uzun tüm sessizlikleri kısaltır; false: geri alır"),
-      min_gap: z.number().min(0.2).default(0.6).describe("silences=true iken kısaltılacak en kısa sessizlik, saniye"),
-      gap_before: z.array(z.number().int().min(0)).optional().describe("Önündeki sessizliği kısaltılacak (mode=restore ise geri alınacak) kelimelerin sıraları"),
-      pad: z.number().min(0).default(0.15).describe("keep_only modunda ilk kelimeden önce ve son kelimeden sonra bırakılacak pay, saniye"),
+      ranges: z.array(CutRangeSchema).optional().describe("Các khoảng từ/thời gian cần cắt hoặc giữ"),
+      fillers: z.boolean().optional().describe("true: cắt mọi âm đệm ('ııı', 'eee', 'hmm'); false: khôi phục"),
+      silences: z.boolean().optional().describe("true: rút ngắn mọi khoảng lặng dài hơn min_gap; false: khôi phục"),
+      min_gap: z.number().min(0.2).default(0.6).describe("Khoảng lặng ngắn nhất sẽ được rút ngắn khi silences=true, giây"),
+      gap_before: z.array(z.number().int().min(0)).optional().describe("Thứ tự các từ có khoảng lặng phía trước cần rút ngắn (khôi phục nếu mode=restore)"),
+      pad: z.number().min(0).default(0.15).describe("Khoảng đệm trước từ đầu và sau từ cuối ở chế độ keep_only, giây"),
     },
   },
   async (a) => {
@@ -604,10 +604,10 @@ server.registerTool(
       const jc = { ...DEFAULT_JUMP_CUT, on: false, gap: a.min_gap, pad: a.pad };
 
       if (a.mode === "reset") {
-        store.checkpoint(t, "cut_words (sıfırla)");
+        store.checkpoint(t, "cut_words (đặt lại)");
         t.words = restoreAllCuts(t.words);
         store.save(t);
-        return text(`Tüm el kesimleri sıfırlandı.\n${summary(t)}`);
+        return text(`Đã đặt lại mọi chỗ cắt bằng tay.\n${summary(t)}`);
       }
 
       const picked = new Set<number>();
@@ -615,7 +615,7 @@ server.registerTool(
         if (r.first !== undefined) {
           const last = r.last ?? (r.count !== undefined ? r.first + r.count - 1 : r.first);
           if (r.first >= t.words.length || last >= t.words.length || last < r.first) {
-            throw new Error(`Kelime aralığı ${r.first}..${last} geçersiz (0..${t.words.length - 1}).`);
+            throw new Error(`Khoảng từ ${r.first}..${last} không hợp lệ (0..${t.words.length - 1}).`);
           }
           for (let i = r.first; i <= last; i++) picked.add(i);
         } else if (r.start !== undefined && r.end !== undefined && r.end > r.start) {
@@ -623,7 +623,7 @@ server.registerTool(
             if (w.end > r.start! && w.start < r.end!) picked.add(i);
           });
         } else {
-          throw new Error("Her aralıkta (first, last/count) ya da (start, end) verilmeli.");
+          throw new Error("Mỗi khoảng phải có (first, last/count) hoặc (start, end).");
         }
       }
 
@@ -631,7 +631,7 @@ server.registerTool(
       let next = t.words.slice();
 
       if (a.mode === "keep_only") {
-        if (!picked.size) throw new Error("keep_only için en az bir kelime aralığı (ranges) seçilmeli.");
+        if (!picked.size) throw new Error("keep_only cần chọn ít nhất một khoảng từ (ranges).");
         const sorted = [...picked].sort((x, y) => x - y);
         const firstIdx = sorted[0];
         const lastIdx = sorted[sorted.length - 1];
@@ -677,7 +677,7 @@ server.registerTool(
       const outLen = keptLength(parts);
       const partsText = parts.map((p) => `${clock(p.start)}–${clock(p.end)} (${(p.end - p.start).toFixed(1)}s)`).join(", ");
       return text(
-        `${summary(t)}\nTutulan parçalar (${parts.length} parça, çıktı süresi ${outLen.toFixed(1)} sn): ${partsText}`,
+        `${summary(t)}\nCác phần được giữ (${parts.length} phần, thời lượng đầu ra ${outLen.toFixed(1)} giây): ${partsText}`,
       );
     } catch (e) {
       return fail(e);
@@ -688,19 +688,19 @@ server.registerTool(
 server.registerTool(
   "bleep_words",
   {
-    title: "Kelime bip'le (sansür)",
+    title: "Bíp từ (kiểm duyệt)",
     description:
-      "Seçilen kelimelerin sesini bip sesiyle değiştirir (konuşma bip'in altında karışmaz, tamamen gider). Kelimeler transkriptte durur, bip'li olarak işaretlenir (get_transcript lines çıktısında ♪kelime♪); render_captions sesi bip'ler, altyazıda da kelimeyi gizler (censor ile yıldız, pikselleştirme, bant, gizle ya da açık). export_transcript çıktıları (srt, vtt, text, json) da maskelenir.\n" +
-      "- mode='add': ranges (kelime sırası ya da zaman) ve/ya da words (kelime metni; bütün transkriptte eşleşenler) bip'lenir.\n" +
-      "- mode='remove': aynı seçimdeki bip'ler kaldırılır.\n" +
-      "- mode='reset': bütün bip'ler kaldırılır.\n" +
-      "Kesik (cut_words) kelimeler zaten videoda yok, bip'lenmez. Bip yalnızca özgün sesi değiştirir; çeviri altyazısında kelimeler eşlenmediği için maskeleme yapılmaz. undo ile geri alınır.",
+      "Thay âm thanh của các từ đã chọn bằng tiếng bíp (lời nói không lẫn dưới tiếng bíp mà mất hẳn). Các từ vẫn nằm trong transcript, được đánh dấu đã bíp (♪từ♪ trong kết quả get_transcript lines); render_captions bíp âm thanh và cũng che từ trong phụ đề (censor: dấu sao, làm nhòe, dải che, ẩn hoặc hiện). Kết quả export_transcript (srt, vtt, text, json) cũng được che.\n" +
+      "- mode='add': bíp các ranges (thứ tự từ hoặc thời gian) và/hoặc words (văn bản từ; mọi chỗ khớp trong toàn bộ transcript).\n" +
+      "- mode='remove': bỏ các tiếng bíp trong cùng lựa chọn.\n" +
+      "- mode='reset': bỏ mọi tiếng bíp.\n" +
+      "Các từ đã cắt (cut_words) vốn không có trong video nên không bị bíp. Bíp chỉ thay đổi âm thanh gốc; phụ đề bản dịch không được che vì các từ không khớp một-một. Hoàn tác bằng undo.",
     inputSchema: {
       id: z.string(),
       mode: z.enum(["add", "remove", "reset"]).default("add"),
-      ranges: z.array(CutRangeSchema).optional().describe("Bip'lenecek kelime/zaman aralıkları"),
-      words: z.array(z.string()).optional().describe("Bu metinlerle eşleşen her kelime (büyük/küçük harf ve Türkçe harf farkına bakmaz); birden çok kelimelik ifade de olur"),
-      whole_word: z.boolean().default(true).describe("words için yalnızca tam kelime eşleşsin (false: kelimenin içinde geçmesi de yeter)"),
+      ranges: z.array(CutRangeSchema).optional().describe("Các khoảng từ/thời gian cần bíp"),
+      words: z.array(z.string()).optional().describe("Mọi từ khớp với các văn bản này (không phân biệt chữ hoa/thường và khác biệt chữ cái tiếng Thổ Nhĩ Kỳ); có thể là cụm nhiều từ"),
+      whole_word: z.boolean().default(true).describe("Với words, chỉ khớp nguyên từ (false: chỉ cần xuất hiện bên trong từ)"),
     },
   },
   async (a) => {
@@ -708,17 +708,17 @@ server.registerTool(
       const t = store.load(a.id);
       if (!t.words.length) throw new Error("Transkriptte kelime yok.");
       if (a.mode === "reset") {
-        store.checkpoint(t, "bleep_words (sıfırla)");
+        store.checkpoint(t, "bleep_words (đặt lại)");
         t.words = clearBleeps(t.words);
         store.save(t);
-        return text(`Tüm bip'ler kaldırıldı.\n${summary(t)}`);
+        return text(`Đã bỏ mọi tiếng bíp.\n${summary(t)}`);
       }
       const picked = new Set<number>();
       for (const r of a.ranges ?? []) {
         if (r.first !== undefined) {
           const last = r.last ?? (r.count !== undefined ? r.first + r.count - 1 : r.first);
           if (r.first >= t.words.length || last >= t.words.length || last < r.first) {
-            throw new Error(`Kelime aralığı ${r.first}..${last} geçersiz (0..${t.words.length - 1}).`);
+            throw new Error(`Khoảng từ ${r.first}..${last} không hợp lệ (0..${t.words.length - 1}).`);
           }
           for (let i = r.first; i <= last; i++) picked.add(i);
         } else if (r.start !== undefined && r.end !== undefined && r.end > r.start) {
@@ -726,7 +726,7 @@ server.registerTool(
             if (w.end > r.start! && w.start < r.end!) picked.add(i);
           });
         } else {
-          throw new Error("Her aralıkta (first, last/count) ya da (start, end) verilmeli.");
+          throw new Error("Mỗi khoảng phải có (first, last/count) hoặc (start, end).");
         }
       }
       const missing: string[] = [];
@@ -735,16 +735,16 @@ server.registerTool(
         if (!found.length) missing.push(q);
         for (const m of found) for (let i = m.first; i <= m.last; i++) picked.add(i);
       }
-      if (!picked.size) throw new Error(`Bip'lenecek kelime seçilmedi${missing.length ? ` ("${missing.join('", "')}" bulunamadı)` : ""}; ranges ya da words verilmeli.`);
+      if (!picked.size) throw new Error(`Chưa chọn từ nào để bíp${missing.length ? ` (không tìm thấy "${missing.join('", "')}")` : ""}; cần truyền ranges hoặc words.`);
       store.checkpoint(t, `bleep_words (${a.mode})`);
       t.words = toggleWordsBleep(t.words, [...picked], a.mode === "add");
       store.save(t);
       const list = [...picked].sort((x, y) => x - y).slice(0, 20).map((i) => `[${i}] ${t.words[i].text}`).join(", ");
       const more = picked.size > 20 ? ` … (+${picked.size - 20})` : "";
-      const cutNote = [...picked].some((i) => t.words[i].cut) ? "\nNot: Seçilenlerin bir kısmı kesik (cut_words); videoda olmadıkları için bip duyulmaz." : "";
+      const cutNote = [...picked].some((i) => t.words[i].cut) ? "\nLưu ý: Một số từ đã chọn đã bị cắt (cut_words); vì không có trong video nên không nghe thấy tiếng bíp." : "";
       return text(
-        `${picked.size} kelime ${a.mode === "add" ? "bip'lendi" : "bip'ten çıkarıldı"}: ${list}${more}` +
-          `${missing.length ? `\nBulunamadı: ${missing.join(", ")}` : ""}${cutNote}\n${summary(t)}`,
+        `${picked.size} từ ${a.mode === "add" ? "đã bíp" : "đã bỏ bíp"}: ${list}${more}` +
+          `${missing.length ? `\nKhông tìm thấy: ${missing.join(", ")}` : ""}${cutNote}\n${summary(t)}`,
       );
     } catch (e) {
       return fail(e);
@@ -755,33 +755,33 @@ server.registerTool(
 server.registerTool(
   "find_replace",
   {
-    title: "Bul ve değiştir",
-    description: "Yanlış tanınan bir kelimeyi ya da ismi bütün transkriptte (ya da çeviride) düzeltir. Büyük/küçük harfe bakmaz. Önce find_text ile nerede olduğuna bakılabilir.",
+    title: "Tìm và thay thế",
+    description: "Sửa một từ hoặc tên bị nhận dạng sai trong toàn bộ transcript (hoặc bản dịch). Không phân biệt chữ hoa/thường. Có thể xem vị trí trước bằng find_text.",
     inputSchema: {
       id: z.string(),
       query: z.string(),
       replacement: z.string(),
       whole_word: z.boolean().default(false),
       language: Language,
-      dry_run: z.boolean().default(false).describe("true: yalnızca kaç eşleşme olduğunu söyler"),
+      dry_run: z.boolean().default(false).describe("true: chỉ cho biết có bao nhiêu chỗ khớp"),
     },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
       const tr = a.language === "translation";
-      if (tr && !t.translation) throw new Error("Bu transkriptin çevirisi yok.");
+      if (tr && !t.translation) throw new Error("Transcript này chưa có bản dịch.");
       const words = tr ? t.translation!.words : t.words;
       const lang = tr ? t.translation!.lang : t.lang;
       const matches = findMatches(words, a.query, a.whole_word, lang);
       if (!a.dry_run && matches.length) {
-        store.checkpoint(t, `find_replace "${a.query}" → "${a.replacement}"${tr ? " (çeviri)" : ""}`);
+        store.checkpoint(t, `find_replace "${a.query}" → "${a.replacement}"${tr ? " (bản dịch)" : ""}`);
         const next = replaceMatches(words, matches, a.replacement, lang);
         if (tr) t.translation = { ...t.translation!, words: next };
         else t.words = next;
         store.save(t);
       }
-      return text(`${matches.length} eşleşme${a.dry_run || !matches.length ? "" : " değiştirildi"}.`);
+      return text(`${matches.length} chỗ khớp${a.dry_run || !matches.length ? "" : " đã được thay"}.`);
     } catch (e) {
       return fail(e);
     }
@@ -792,21 +792,21 @@ server.registerTool(
   "find_text",
   {
     title: "Metinde ara",
-    description: "Bir kelimeyi ya da ifadeyi transkriptte (ya da çeviride) arar; her eşleşmenin kelime aralığını, zamanını ve çevresindeki metni listeler. edit_words ve retime_words bu aralıklarla çalışır.",
+    description: "Tìm một từ hoặc cụm từ trong transcript (hoặc bản dịch); liệt kê khoảng từ, thời gian và văn bản xung quanh của mỗi chỗ khớp. edit_words và retime_words làm việc với các khoảng này.",
     inputSchema: { id: z.string(), query: z.string(), whole_word: z.boolean().default(false), language: Language, limit: z.number().int().min(1).max(200).default(50) },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
       const tr = a.language === "translation";
-      if (tr && !t.translation) throw new Error("Bu transkriptin çevirisi yok.");
+      if (tr && !t.translation) throw new Error("Transcript này chưa có bản dịch.");
       const words = tr ? t.translation!.words : t.words;
       const found = findMatches(words, a.query, a.whole_word, tr ? t.translation!.lang : t.lang);
       const lines = found.slice(0, a.limit).map((m) => {
         const around = words.slice(Math.max(0, m.first - 3), m.last + 4).map((w) => w.text).join(" ");
         return `[${m.first}..${m.last}] ${clock(words[m.first].start)}  …${around}…`;
       });
-      return text(`${found.length} eşleşme${found.length > a.limit ? ` (ilk ${a.limit} gösteriliyor)` : ""}.${lines.length ? `\n${lines.join("\n")}` : ""}`);
+      return text(`${found.length} chỗ khớp${found.length > a.limit ? ` (hiện ${a.limit} chỗ đầu)` : ""}.${lines.length ? `\n${lines.join("\n")}` : ""}`);
     } catch (e) {
       return fail(e);
     }
@@ -816,8 +816,8 @@ server.registerTool(
 server.registerTool(
   "shift_timing",
   {
-    title: "Zamanı kaydır",
-    description: "Bütün altyazıyı (çevirisiyle birlikte) verilen saniye kadar öne (−) ya da geriye (+) alır.",
+    title: "Dịch thời gian",
+    description: "Dời toàn bộ phụ đề (cùng bản dịch) sớm hơn (−) hoặc muộn hơn (+) theo số giây được truyền.",
     inputSchema: { id: z.string(), seconds: z.number() },
   },
   async (a) => {
@@ -827,7 +827,7 @@ server.registerTool(
       t.words = shiftAll(t.words, a.seconds);
       if (t.translation) t.translation = { ...t.translation, words: shiftAll(t.translation.words, a.seconds) };
       store.save(t);
-      return text(`${a.seconds} sn kaydırıldı.`);
+      return text(`Đã dời ${a.seconds} giây.`);
     } catch (e) {
       return fail(e);
     }
@@ -839,19 +839,19 @@ server.registerTool(
   {
     title: "Metni sese hizala",
     description:
-      "Elindeki doğru metni (şarkı sözü, konuşma metni) transkriptin zamanlarına hizalar. Kelimeler metinden, zamanlar dökümden gelir. Yeni bir transkript açar; eskisi değişmez.",
+      "Căn văn bản đúng bạn có (lời bài hát, kịch bản nói) theo thời gian của transcript. Từ lấy từ văn bản, thời gian lấy từ bản chuyển. Mở một transcript mới; bản cũ không đổi.",
     inputSchema: {
       id: z.string(),
       text: z.string(),
-      lines: z.boolean().default(false).describe("Her metin satırı ayrı bir altyazı satırı olsun (şarkı sözü, şiir)"),
+      lines: z.boolean().default(false).describe("Mỗi dòng văn bản thành một dòng phụ đề riêng (lời bài hát, thơ)"),
     },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
       const timed = alignText(t.words, a.text, { lines: a.lines });
-      const out = store.create({ ...t, name: `${t.name} (hizalı)`, words: timed.words, speakers: undefined, translation: undefined });
-      return text(`${summary(out)}\n${timed.anchored.filter(Boolean).length}/${timed.words.length} kelime dökümle eşleşti.`);
+      const out = store.create({ ...t, name: `${t.name} (đã căn)`, words: timed.words, speakers: undefined, translation: undefined });
+      return text(`${summary(out)}\n${timed.anchored.filter(Boolean).length}/${timed.words.length} từ khớp với bản chuyển.`);
     } catch (e) {
       return fail(e);
     }
@@ -861,10 +861,10 @@ server.registerTool(
 server.registerTool(
   "translate",
   {
-    title: "Çevir",
+    title: "Dịch",
     description:
-      "Transkripti cümle cümle çevirir; her cümle aslının zamanında kalır. Diller: tr, en, de, fr, es, ru. Hedef verilmezse İngilizceye (İngilizce transkript Türkçeye) çevrilir. İngilizce olmayan çiftler (örn. Almanca → Türkçe) İngilizce üzerinden iki adımda çevrilir, bu yüzden daha yavaş ve biraz daha az doğrudur.",
-    inputSchema: { id: z.string(), target: z.enum(MT_CODES).optional().describe("Hedef dil (tr, en, de, fr, es, ru); verilmezse İngilizce, İngilizce transkriptte Türkçe"), background: Background },
+      "Dịch transcript theo từng câu; mỗi câu giữ đúng thời điểm của câu gốc. Ngôn ngữ: tr, en, de, fr, es, ru. Nếu không truyền đích, dịch sang tiếng Anh (transcript tiếng Anh thì sang tiếng Thổ Nhĩ Kỳ). Các cặp không có tiếng Anh (ví dụ tiếng Đức → tiếng Thổ Nhĩ Kỳ) được dịch qua tiếng Anh theo hai bước, nên chậm hơn và kém chính xác hơn một chút.",
+    inputSchema: { id: z.string(), target: z.enum(MT_CODES).optional().describe("Ngôn ngữ đích (tr, en, de, fr, es, ru); nếu không truyền là tiếng Anh, với transcript tiếng Anh là tiếng Thổ Nhĩ Kỳ"), background: Background },
   },
   (a, extra) =>
     heavy("translate", extra as unknown as Extra, a.background, async (report) => {
@@ -872,16 +872,16 @@ server.registerTool(
       store.checkpoint(t, "translate");
       t.translation = await translate(t, report, a.target as MtLang | undefined);
       store.save(t);
-      return `Çeviri hazır (${t.translation.lang}).\n${render(t, "lines", "translation").slice(0, 3000)}`;
+      return `Bản dịch đã sẵn sàng (${t.translation.lang}).\n${render(t, "lines", "translation").slice(0, 3000)}`;
     }),
 );
 
 server.registerTool(
   "tell_speakers",
   {
-    title: "Konuşmacıları ayır",
-    description: "Kimin ne zaman konuştuğunu sesinden bulur. Konuşmacılar \"Konuşmacı 1\", \"Konuşmacı 2\" diye adlanır; rename_speaker ile değişir.",
-    inputSchema: { id: z.string(), speakers: z.number().int().min(1).max(12).optional().describe("Kaç kişi konuşuyor; biliniyorsa sonucu iyileştirir"), background: Background },
+    title: "Tách người nói",
+    description: "Tìm ai nói lúc nào dựa trên giọng nói. Người nói được đặt tên \"Người nói 1\", \"Người nói 2\"; đổi bằng rename_speaker.",
+    inputSchema: { id: z.string(), speakers: z.number().int().min(1).max(12).optional().describe("Số người nói; nếu biết sẽ cho kết quả tốt hơn"), background: Background },
   },
   (a, extra) =>
     heavy("tell_speakers", extra as unknown as Extra, a.background, async (report) => {
@@ -889,26 +889,26 @@ server.registerTool(
       store.checkpoint(t, "tell_speakers");
       t.speakers = await tellSpeakers(t, a.speakers, report);
       store.save(t);
-      return `${t.speakers.names.length} konuşmacı bulundu.\n${render(t, "lines", "transcript").slice(0, 3000)}`;
+      return `Tìm thấy ${t.speakers.names.length} người nói.\n${render(t, "lines", "transcript").slice(0, 3000)}`;
     }),
 );
 
 server.registerTool(
   "rename_speaker",
   {
-    title: "Konuşmacıyı adlandır",
-    description: "Konuşmacıya ad verir (SRT, VTT, metin ve videoda bu ad görünür).",
-    inputSchema: { id: z.string(), speaker: z.number().int().min(0).describe("Konuşmacının sırası, 0'dan başlar"), name: z.string().min(1) },
+    title: "Đặt tên người nói",
+    description: "Đặt tên cho người nói (tên này hiện trong SRT, VTT, văn bản và video).",
+    inputSchema: { id: z.string(), speaker: z.number().int().min(0).describe("Thứ tự người nói, bắt đầu từ 0"), name: z.string().min(1) },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
-      if (!t.speakers) throw new Error("Önce tell_speakers çalıştırılmalı.");
-      if (a.speaker >= t.speakers.names.length) throw new Error(`Konuşmacı ${a.speaker} yok (0..${t.speakers.names.length - 1}).`);
+      if (!t.speakers) throw new Error("Hãy chạy tell_speakers trước.");
+      if (a.speaker >= t.speakers.names.length) throw new Error(`Không có người nói ${a.speaker} (0..${t.speakers.names.length - 1}).`);
       store.checkpoint(t, `rename_speaker ${a.speaker}`);
       t.speakers = rename(t.speakers, a.speaker, a.name);
       store.save(t);
-      return text(`Konuşmacılar: ${t.speakers.names.join(", ")}`);
+      return text(`Người nói: ${t.speakers.names.join(", ")}`);
     } catch (e) {
       return fail(e);
     }
@@ -918,9 +918,9 @@ server.registerTool(
 server.registerTool(
   "find_faces",
   {
-    title: "Yüzleri bul",
+    title: "Tìm khuôn mặt",
     description:
-      "Videodaki yüzleri bulur ve zaman içinde takip eder (uygulamadaki \"Yüzleri bul\" ile aynı model ve kod: YuNet, saniyede 5 bakış). Her yüzün ağzının ne kadar oynadığı da ölçülür; konuşmacılar ayrıldıysa (tell_speakers) hangi yüzün kimin olduğu buradan tahmin edilir. Sonuç transkriptte saklanır ve export_project ile projeye geçer. render_captions bunları kullanır: follow_speaker ile dar kadraj konuşanı takip eder, altyazı yüzlerden uzak durur. render_captions gerekirse yüzleri kendisi de bulur; bu araç önceden bakmak ya da yeniden bulmak içindir.",
+      "Tìm các khuôn mặt trong video và theo dõi theo thời gian (cùng model và code với \"Tìm khuôn mặt\" trong ứng dụng: YuNet, 5 lần mỗi giây). Mức độ cử động miệng của mỗi khuôn mặt cũng được đo; nếu đã tách người nói (tell_speakers), từ đó đoán khuôn mặt nào của ai. Kết quả được lưu trong transcript và chuyển vào project bằng export_project. render_captions dùng kết quả này: với follow_speaker khung hình hẹp theo người nói, phụ đề tránh khuôn mặt. render_captions tự tìm khuôn mặt nếu cần; tool này để xem trước hoặc tìm lại.",
     inputSchema: { id: z.string(), background: Background },
   },
   (a, extra) =>
@@ -934,16 +934,16 @@ server.registerTool(
 );
 
 const JumpCutShape = {
-  gap: z.number().min(0.1).default(0.6).describe("Kesilecek en kısa sessizlik, saniye"),
-  pad: z.number().min(0).default(0.15).describe("Konuşmanın iki yanında kalan sessizlik, saniye"),
-  fillers: z.boolean().default(true).describe("\"ııı\", \"eee\", \"hmm\" gibi dolgu sesleri de kes"),
+  gap: z.number().min(0.1).default(0.6).describe("Khoảng lặng ngắn nhất sẽ cắt, giây"),
+  pad: z.number().min(0).default(0.15).describe("Khoảng lặng giữ lại ở hai bên lời nói, giây"),
+  fillers: z.boolean().default(true).describe("Cắt cả các âm đệm như \"ııı\", \"eee\", \"hmm\""),
 };
 
 server.registerTool(
   "plan_jump_cut",
   {
-    title: "Boşluk kesme planı",
-    description: "Kelimeler arasındaki uzun sessizlikleri ve dolgu seslerini bulur; dosyanın zamanlarıyla kesilecek aralıkları listeler. Dosyaya dokunmaz.",
+    title: "Kế hoạch cắt khoảng lặng",
+    description: "Tìm các khoảng lặng dài giữa các từ và các âm đệm; liệt kê các khoảng sẽ cắt theo thời gian của file. Không đụng đến file.",
     inputSchema: { id: z.string(), ...JumpCutShape, background: Background },
   },
   (a, extra) =>
@@ -971,71 +971,71 @@ const STYLE_PRESET: Record<string, string> = {
 
 /** The jump cut's settings for render_captions: left out, the project's (or the defaults) apply. */
 const JumpCutOptional = {
-  gap: z.number().min(0.1).optional().describe("Kesilecek en kısa sessizlik, saniye (varsayılan 0,6)"),
-  pad: z.number().min(0).optional().describe("Konuşmanın iki yanında kalan sessizlik, saniye (varsayılan 0,15)"),
-  fillers: z.boolean().optional().describe("\"ııı\", \"eee\", \"hmm\" gibi dolgu sesleri de kes (varsayılan açık)"),
+  gap: z.number().min(0.1).optional().describe("Khoảng lặng ngắn nhất sẽ cắt, giây (mặc định 0,6)"),
+  pad: z.number().min(0).optional().describe("Khoảng lặng giữ lại ở hai bên lời nói, giây (mặc định 0,15)"),
+  fillers: z.boolean().optional().describe("Cắt cả các âm đệm như \"ııı\", \"eee\", \"hmm\" (mặc định bật)"),
 };
 
 server.registerTool(
   "render_captions",
   {
-    title: "Altyazılı video",
+    title: "Video có phụ đề",
     description:
-      "Altyazıyı videoya yazar. cut_words ile kesilen kelimeler, kısaltılan boşluklar veya mode='keep_only' ile seçilen çoklu önemli bölümler tek bir render geçişinde (single-pass, ses crossfade ile) birleştirilip yazılır. Transkript web uygulamasının .harfiyen projesinden geldiyse (import_project) projenin altyazı stili, yazı tipi, renkleri, boyutu, kadrajı (kırpma kutusu ya da sığdırma, bulanık zemin) ve boşluk kesme ayarı varsayılan olarak kullanılır; verilen parametreler bunun üstüne yazar, use_project=false projeyi yok sayar. Stiller: klasik (koyu kutu), sade (gölgeli), karaoke (söylenen kelime renkle dolar), akis (kelimeler söylendikçe yerinde belirir), odak (bulanıktan netleşir), vurgu (söylenen kelime renkli işaretleyici), pop (ortada 3 iri zıplayan kelime), netles (ortada tek iri kelime bulanıktan netleşir), tek-kelime (ortada tek iri kelime). Video varsayılan olarak uygulamanın kendi çizim koduyla, kurulu Chrome'da yazılır: cam stili, aura, kinetik tipografi, bulanık görüntü, arka plan fotoğrafı ve logo (preset=cam, text_background=glass, kinetic, picture=aura/blur, aura, aura_style, photo_file, logo_file) yalnızca böyle çizilir. Chrome yoksa ffmpeg kullanılır ve cevapta not düşülür (yalnızca Chrome'da olanlar istendiyse hata verilir). Chrome yolunda size uygulamanın boyudur (kısa kenarın payı), bold yoktur; kalınlık için weight, eğiklik için italic, harf aralığı için tracking kullanılır.",
+      "Ghi phụ đề vào video. Các từ đã cắt bằng cut_words, các khoảng lặng đã rút ngắn hoặc nhiều đoạn quan trọng chọn bằng mode='keep_only' được nối và ghi trong một lượt render (single-pass, có crossfade âm thanh). Nếu transcript đến từ project .harfiyen của ứng dụng web (import_project), kiểu phụ đề, font, màu, kích thước, khung hình (khung cắt hoặc vừa khung, nền mờ) và thiết lập cắt khoảng lặng của project được dùng mặc định; các tham số truyền vào sẽ ghi đè, use_project=false bỏ qua project. Các kiểu: klasik (hộp tối), sade (có bóng), karaoke (từ đang nói được tô màu), akis (từ hiện tại chỗ khi được nói), odak (từ mờ thành rõ), vurgu (từ đang nói có bút đánh dấu màu), pop (3 từ lớn nảy ở giữa), netles (một từ lớn ở giữa, từ mờ thành rõ), tek-kelime (một từ lớn ở giữa). Mặc định video được ghi bằng code vẽ của chính ứng dụng trong Chrome đã cài: kiểu cam, aura, kinetic typography, hình mờ, ảnh nền và logo (preset=cam, text_background=glass, kinetic, picture=aura/blur, aura, aura_style, photo_file, logo_file) chỉ vẽ được theo cách này. Nếu không có Chrome thì dùng ffmpeg và ghi chú trong phản hồi (báo lỗi nếu yêu cầu tính năng chỉ có trong Chrome). Với Chrome, size là kích thước của ứng dụng (tỉ lệ theo cạnh ngắn), không có bold; dùng weight cho độ đậm, italic cho chữ nghiêng, tracking cho khoảng cách chữ.",
     inputSchema: {
       id: z.string(),
-      output: z.string().describe("Yazılacak .mp4 dosyasının yolu"),
-      use_project: z.boolean().default(true).describe("Transkript bir Harfiyen projesinden geldiyse onun stilini ve kadrajını kullan"),
+      output: z.string().describe("Đường dẫn file .mp4 sẽ ghi"),
+      use_project: z.boolean().default(true).describe("Nếu transcript đến từ một project Harfiyen thì dùng kiểu và khung hình của project đó"),
       style: z.enum(["klasik", "sade", "karaoke", "akis", "odak", "vurgu", "pop", "netles", "tek-kelime"]).optional(),
-      engine: z.enum(["auto", "ffmpeg", "chrome"]).default("auto").describe("auto: Chrome kuruluysa uygulamanın kendi çizimiyle (Chrome), değilse ffmpeg; chrome: Chrome şart (yoksa hata); ffmpeg: Chrome'a hiç gitme"),
-      preset: z.enum(["klasik", "karaoke", "dolgu", "akis", "odak", "vurgu", "pop", "tek", "netles", "sade", "cam"]).optional().describe("Uygulamanın altyazı stili (Chrome ile yazılır); cam yalnızca burada var"),
-      hidden: z.boolean().optional().describe("true: ekrana altyazı ya da kinetik yazı çizmez (yalnızca seslendirme, aura, fotoğraf, logo ya da boşluk kesme için)"),
-      kinetic: z.enum(["dugum", "pano", "fizik", "kamera", "poster", "darbe", "maske", "tunel"]).optional().describe("Altyazı yerine tam ekran kinetik tipografi (Chrome ile yazılır)"),
+      engine: z.enum(["auto", "ffmpeg", "chrome"]).default("auto").describe("auto: nếu có Chrome thì vẽ bằng cách vẽ của chính ứng dụng (Chrome), không thì ffmpeg; chrome: bắt buộc Chrome (không có thì báo lỗi); ffmpeg: không dùng Chrome"),
+      preset: z.enum(["klasik", "karaoke", "dolgu", "akis", "odak", "vurgu", "pop", "tek", "netles", "sade", "cam"]).optional().describe("Kiểu phụ đề của ứng dụng (ghi bằng Chrome); cam chỉ có ở đây"),
+      hidden: z.boolean().optional().describe("true: không vẽ phụ đề hay chữ kinetic lên màn hình (chỉ để lồng tiếng, aura, ảnh, logo hoặc cắt khoảng lặng)"),
+      kinetic: z.enum(["dugum", "pano", "fizik", "kamera", "poster", "darbe", "maske", "tunel"]).optional().describe("Kinetic typography toàn màn hình thay cho phụ đề (ghi bằng Chrome)"),
       kinetic_palette: z.enum(["gece", "neon", "krem", "mercan", "firuze"]).optional(),
-      kinetic_backdrop: z.enum(["stage", "aura"]).optional().describe("Kinetik sahnenin zemini (görüntü yokken): stage paletin kendi düz zemini, aura sesle hareket eden aura"),
-      picture: z.enum(["video", "blur", "aura"]).optional().describe("video: görüntüyü olduğu gibi koru; blur: görüntüyü bulanık ve koyu çiz (yazı her görüntüde okunur); aura: videonun görüntüsü yerine sesle hareket eden aura (Chrome ile yazılır; çıkış 1080p ya da kadrajın şekli)"),
+      kinetic_backdrop: z.enum(["stage", "aura"]).optional().describe("Nền của cảnh kinetic (khi không có hình): stage là nền phẳng của bảng màu, aura là aura chuyển động theo âm thanh"),
+      picture: z.enum(["video", "blur", "aura"]).optional().describe("video: giữ nguyên hình; blur: vẽ hình mờ và tối (chữ dễ đọc trên mọi hình); aura: aura chuyển động theo âm thanh thay cho hình của video (ghi bằng Chrome; đầu ra 1080p hoặc theo hình dạng khung)"),
       aura: z.enum(["cini", "gunbatimi", "orman", "lavanta", "gece"]).optional().describe("Aura paleti"),
-      aura_style: z.enum(["aura", "halo", "spektrum", "kure", "akis"]).optional().describe("Aura görünümü: spektrum Ufuk, akis Sırtlar"),
-      photo_file: z.string().optional().describe("Ses dosyasında ya da görüntüsü gizlenen videoda aura yerine kullanılacak arka plan fotoğrafı ya da sessiz döngüsel videosu (JPEG, PNG, WebP, SVG, MP4, WebM, MOV; Chrome ile yazılır)"),
-      photo_blur: z.boolean().optional().describe("Arka plan fotoğrafını ya da videosunu bulanık ve koyu çiz; yazı her görüntüde okunur"),
-      logo_file: z.string().optional().describe("Bir köşede gösterilecek logo resmi (PNG, SVG, WebP ya da JPEG; Chrome ile yazılır)"),
-      logo_corner: z.enum(["tl", "tr", "bl", "br"]).optional().describe("Logonun köşesi: tl sol üst, tr sağ üst (varsayılan), bl sol alt, br sağ alt"),
-      logo_size: z.number().min(0.05).max(0.35).optional().describe("Logonun uzun kenarı, karenin kısa kenarının payı (varsayılan 0,14)"),
-      logo_opacity: z.number().min(0.1).max(1).optional().describe("Logonun görünürlüğü, 0,1–1 (1: tam, varsayılan)"),
-      emphasis: z.boolean().optional().describe("Sesle vurgula: çevresinden yüksek sesle söylenen kelimeler büyük (ve çoğu stilde vurgu renginde) yazılır"),
+      aura_style: z.enum(["aura", "halo", "spektrum", "kure", "akis"]).optional().describe("Kiểu aura: spektrum là Ufuk, akis là Sırtlar"),
+      photo_file: z.string().optional().describe("Ảnh nền hoặc video lặp không tiếng dùng thay cho aura với file âm thanh hoặc video bị ẩn hình (JPEG, PNG, WebP, SVG, MP4, WebM, MOV; ghi bằng Chrome)"),
+      photo_blur: z.boolean().optional().describe("Vẽ ảnh hoặc video nền mờ và tối; chữ dễ đọc trên mọi hình"),
+      logo_file: z.string().optional().describe("Ảnh logo hiện ở một góc (PNG, SVG, WebP hoặc JPEG; ghi bằng Chrome)"),
+      logo_corner: z.enum(["tl", "tr", "bl", "br"]).optional().describe("Góc đặt logo: tl trên trái, tr trên phải (mặc định), bl dưới trái, br dưới phải"),
+      logo_size: z.number().min(0.05).max(0.35).optional().describe("Cạnh dài của logo, theo tỉ lệ cạnh ngắn của khung hình (mặc định 0,14)"),
+      logo_opacity: z.number().min(0.1).max(1).optional().describe("Độ hiển thị của logo, 0,1–1 (1: đầy đủ, mặc định)"),
+      emphasis: z.boolean().optional().describe("Nhấn theo giọng: từ được nói to hơn xung quanh sẽ được viết lớn hơn (và ở hầu hết các kiểu là bằng màu nhấn)"),
       language: Language,
-      dub: z.boolean().optional().describe("Seslendirmeyi (dub aracı) karıştır; verilmezse varsa karıştırılır, false ile hiç karıştırılmaz"),
-      original_volume: z.number().min(0).max(0.5).default(0).describe("Seslendirmenin altında dosyanın kendi sesi, 0–0,5 (0: hiç duyulmaz, uygulamadaki gibi)"),
-      follow_dub: z.boolean().optional().describe("Seslendirmeyle aynı dildeki altyazı sesin zamanını izler (varsayılan açık)"),
+      dub: z.boolean().optional().describe("Trộn lồng tiếng (tool dub); nếu không truyền thì trộn khi có, false thì không trộn"),
+      original_volume: z.number().min(0).max(0.5).default(0).describe("Âm thanh gốc của file dưới lồng tiếng, 0–0,5 (0: hoàn toàn không nghe, như trong ứng dụng)"),
+      follow_dub: z.boolean().optional().describe("Phụ đề cùng ngôn ngữ với lồng tiếng theo thời gian của giọng đọc (mặc định bật)"),
       font: z
         .string()
         .optional()
-        .describe(`Paketli yazı tiplerinden biri (${BUNDLED.map((f) => f.family).join(", ")}) ya da sistemde kurulu bir yazı tipi adı`),
-      font_file: z.string().optional().describe("Kendi yazı tipin (TTF ya da OTF; Chrome yolunda WOFF ve WOFF2 de olur); verilirse font yerine bu kullanılır"),
-      bold: z.boolean().optional().describe("Kalın; verilmezse yazı tipine göre (Anton, Bangers gibi tek kalınlıklılarda kapalı)"),
-      weight: z.number().int().min(100).max(900).optional().describe("Yazı kalınlığı, 100–900 (Chrome yolunda; yalnızca değişken yazı tipleri: Inter, Montserrat, Schibsted Grotesk, Literata, Google Sans Flex; tek kalınlıklı yazı tipleri kendi kalınlığında kalır)"),
-      italic: z.boolean().optional().describe("İtalik: yazı tipinin italik kesimi varsa o, yoksa yazı eğilir (Chrome yolunda; ffmpeg yolunda eğik yazı)"),
-      tracking: z.number().min(-0.1).max(0.5).optional().describe("Harf aralığı, em cinsinden (eksi: daha sık; 0,05 hafif açık). Hem Chrome hem ffmpeg yolunda"),
-      uppercase: z.boolean().optional().describe("Türkçe kurala uygun büyük harf (i → İ); verilmezse yazı tipine göre (Luckiest Guy, Bangers, Bebas Neue yalnızca büyük harf bildiği için açık)"),
-      size: z.number().min(0.02).max(0.15).optional().describe("Yazı boyu, kare yüksekliğinin payı; büyük stiller (pop, tek-kelime, netles) bunu ayrıca büyütür. Chrome yolunda uygulamanın boyudur: kısa kenarın payı, stilin kendi boyu hazır"),
-      position: z.enum(["alt", "orta", "ust"]).optional().describe("Verilmezse stile göre: tek kelimelik stiller ortada, diğerleri altta"),
-      text_background: z.enum(["box", "outline", "shadow", "glass"]).optional().describe("Yazının zemini: koyu kutu, kontur, gölge ya da buzlu cam (glass yalnızca Chrome ile çizilir)"),
+        .describe(`Một trong các font đi kèm (${BUNDLED.map((f) => f.family).join(", ")}) hoặc tên một font đã cài trên hệ thống`),
+      font_file: z.string().optional().describe("Font của riêng bạn (TTF hoặc OTF; với Chrome dùng được cả WOFF và WOFF2); nếu truyền thì dùng thay cho font"),
+      bold: z.boolean().optional().describe("Đậm; nếu không truyền thì theo font (tắt với các font một độ đậm như Anton, Bangers)"),
+      weight: z.number().int().min(100).max(900).optional().describe("Độ đậm của chữ, 100–900 (với Chrome; chỉ font biến thiên: Inter, Montserrat, Schibsted Grotesk, Literata, Google Sans Flex; font một độ đậm giữ độ đậm của nó)"),
+      italic: z.boolean().optional().describe("Nghiêng: dùng bản italic của font nếu có, không thì chữ được làm nghiêng (với Chrome; với ffmpeg là chữ xiên)"),
+      tracking: z.number().min(-0.1).max(0.5).optional().describe("Khoảng cách chữ, tính bằng em (âm: sát hơn; 0,05 hơi giãn). Cả với Chrome và ffmpeg"),
+      uppercase: z.boolean().optional().describe("Chữ hoa theo quy tắc tiếng Thổ Nhĩ Kỳ (i → İ); nếu không truyền thì theo font (bật với Luckiest Guy, Bangers, Bebas Neue vì chỉ có chữ hoa)"),
+      size: z.number().min(0.02).max(0.15).optional().describe("Cỡ chữ, theo tỉ lệ chiều cao khung hình; các kiểu chữ lớn (pop, tek-kelime, netles) còn phóng to thêm. Với Chrome là cỡ của ứng dụng: tỉ lệ theo cạnh ngắn, mặc định là cỡ riêng của kiểu"),
+      position: z.enum(["alt", "orta", "ust"]).optional().describe("Nếu không truyền thì theo kiểu: kiểu một từ ở giữa, các kiểu khác ở dưới"),
+      text_background: z.enum(["box", "outline", "shadow", "glass"]).optional().describe("Nền của chữ: hộp tối, viền, bóng hoặc kính mờ (glass chỉ vẽ được bằng Chrome)"),
       color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
       accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("Vurgu rengi (karaoke dolgusu, vurgu kutusu)"),
-      speaker_names: z.boolean().optional().describe("Konuşan değişince adı yazılsın (varsayılan: proje ne diyorsa, yoksa açık)"),
-      censor: z.enum(["stars", "blur", "bar", "hide", "off"]).optional().describe("bleep_words ile bip'lenen kelime altyazıda nasıl görünsün: stars yıldız (s****), blur pikselleştirme (kelimenin yeri yazıyla aynı boyda, aynı renk ve konturla pikselleşir, okunmaz), bar bant, hide hiç yazma, off olduğu gibi yaz (yalnızca ses bip'lenir). blur ve bar yalnızca Chrome yolunda çizilir (ffmpeg'de ve kinetik tipografide yıldız olur). Varsayılan: proje ne diyorsa, yoksa stars"),
-      aspect: z.enum(["9:16", "4:5", "1:1", "16:9"]).optional().describe("Kadraj; verilirse projenin kırpma kutusu yok sayılır ve crop_position konumundan kırpılır"),
-      crop_position: z.enum(["orta", "sol", "sag", "ust", "alt"]).optional().describe("fill modunda kırpma kutusunun konumu: orta (varsayılan), sol, sag, ust, alt"),
-      fit: z.enum(["fill", "fit"]).optional().describe("fill: kareyi kapla, taşanı kes; fit: tamamı görünsün, boşluk siyah ya da bulanık"),
-      follow_speaker: z.boolean().optional().describe("Kadraj konuşanı takip etsin (uygulamadaki \"Kadraj konuşanı takip etsin\"): aspect ile dar bir kadraj (ör. 9:16) ve fill gerekir. Konuşmacılar ayrıldıysa (tell_speakers) konuşmacının yüzüne, değilse ağzı en çok oynayan yüze gider. Yüzler bulunmadıysa önce bulunur. Yalnızca Chrome yolunda. Verilmezse projenin ayarı"),
-      avoid_faces: z.boolean().optional().describe("Altyazı yüzlerin üstüne düşmesin (uygulamadaki \"Yüzlerden uzak tut\"): yüzler bulunduysa varsayılan açık; true verilirse ve yüzler yoksa önce bulunur; false kapatır. Yalnızca Chrome yolunda"),
-      backdrop: z.enum(["black", "blur"]).optional().describe("fit'te görüntünün çevresi: siyah ya da görüntünün kendisi bulanık"),
-      jump_cut: z.boolean().optional().describe("Sessizlikleri ve dolgu seslerini videodan çıkar; verilmezse projenin ayarı"),
+      speaker_names: z.boolean().optional().describe("Viết tên khi người nói thay đổi (mặc định: theo project, nếu không có thì bật)"),
+      censor: z.enum(["stars", "blur", "bar", "hide", "off"]).optional().describe("Từ đã bíp bằng bleep_words hiện thế nào trong phụ đề: stars là dấu sao (s****), blur là làm nhòe (vị trí của từ được làm nhòe cùng cỡ, cùng màu và viền với chữ, không đọc được), bar là dải che, hide là không viết, off là viết nguyên (chỉ âm thanh bị bíp). blur và bar chỉ vẽ được với Chrome (với ffmpeg và kinetic typography sẽ là dấu sao). Mặc định: theo project, nếu không có thì stars"),
+      aspect: z.enum(["9:16", "4:5", "1:1", "16:9"]).optional().describe("Khung hình; nếu truyền thì bỏ qua khung cắt của project và cắt theo vị trí crop_position"),
+      crop_position: z.enum(["orta", "sol", "sag", "ust", "alt"]).optional().describe("Vị trí khung cắt ở chế độ fill: orta (giữa, mặc định), sol (trái), sag (phải), ust (trên), alt (dưới)"),
+      fit: z.enum(["fill", "fit"]).optional().describe("fill: lấp đầy khung, cắt phần thừa; fit: hiện toàn bộ, chỗ trống màu đen hoặc mờ"),
+      follow_speaker: z.boolean().optional().describe("Khung hình theo người nói (\"Khung hình theo người nói\" trong ứng dụng): cần khung hẹp bằng aspect (ví dụ 9:16) và fill. Nếu đã tách người nói (tell_speakers) thì theo khuôn mặt người nói, không thì theo khuôn mặt cử động miệng nhiều nhất. Nếu chưa tìm khuôn mặt thì sẽ tìm trước. Chỉ với Chrome. Nếu không truyền thì theo thiết lập của project"),
+      avoid_faces: z.boolean().optional().describe("Phụ đề không đè lên khuôn mặt (\"Tránh khuôn mặt\" trong ứng dụng): mặc định bật nếu đã tìm khuôn mặt; nếu truyền true mà chưa có khuôn mặt thì sẽ tìm trước; false để tắt. Chỉ với Chrome"),
+      backdrop: z.enum(["black", "blur"]).optional().describe("Xung quanh hình khi fit: màu đen hoặc chính hình đó làm mờ"),
+      jump_cut: z.boolean().optional().describe("Bỏ khoảng lặng và âm đệm khỏi video; nếu không truyền thì theo thiết lập của project"),
       ...JumpCutOptional,
-      save_to_project: z.boolean().default(true).describe("Seçilen stil, kadraj ve boşluk kesme ayarlarını transkripte kaydet (export_project ile .harfiyen dosyasına da geçer)"),
+      save_to_project: z.boolean().default(true).describe("Lưu kiểu, khung hình và thiết lập cắt khoảng lặng đã chọn vào transcript (cũng chuyển vào file .harfiyen bằng export_project)"),
       codec: z.enum(["h264", "hevc"]).default("h264"),
-      crf: z.number().int().min(10).max(35).default(20).describe("Kalite; düşük daha iyi"),
-      width: z.number().int().min(240).max(3840).optional().describe("Çıkış genişliği, piksel"),
+      crf: z.number().int().min(10).max(35).default(20).describe("Chất lượng; thấp hơn là tốt hơn"),
+      width: z.number().int().min(240).max(3840).optional().describe("Chiều rộng đầu ra, pixel"),
       background: Background,
     },
   },
@@ -1123,37 +1123,37 @@ server.registerTool(
       // The faces, found here when a following crop or captions kept off them are asked for and there are none yet.
       const faceNotes: string[] = [];
       if (!chrome && (a.follow_speaker || a.avoid_faces)) {
-        faceNotes.push("Konuşanı takip eden kadraj ve yüzlerden uzak altyazı yalnızca Chrome yolunda var; ffmpeg yolunda kadraj sabit kaldı.");
+        faceNotes.push("Khung hình theo người nói và phụ đề tránh khuôn mặt chỉ có với Chrome; với ffmpeg khung hình giữ cố định.");
       } else if (chrome && !opts.faces && (follow || a.avoid_faces) && t.source) {
-        if (follow && !opts.aspect) faceNotes.push("follow_speaker için dar bir kadraj gerekir (aspect, ör. 9:16).");
+        if (follow && !opts.aspect) faceNotes.push("follow_speaker cần khung hình hẹp (aspect, ví dụ 9:16).");
         else {
           const faces = await findFaces(t, (p, m) => report(p * 0.3, m));
           keepFaces(t, faces);
           store.save(t);
           opts.faces = faces;
-          faceNotes.push(faces.tracks.length ? `Yüzler bulundu: ${faces.tracks.length} yüz.` : "Görüntüde yüz bulunamadı; kadraj sabit kaldı.");
+          faceNotes.push(faces.tracks.length ? `Đã tìm thấy ${faces.tracks.length} khuôn mặt.` : "Không tìm thấy khuôn mặt trong hình; khung hình giữ cố định.");
         }
       }
-      const standIn = !chrome && a.engine === "auto" ? "Chrome bulunamadı; altyazı ffmpeg ile yazıldı, uygulamadakinden farklı çizilebilir (konuşmacı adı gibi). Chrome kurulursa uygulamanın kendi çizimi kullanılır." : "";
+      const standIn = !chrome && a.engine === "auto" ? "Không tìm thấy Chrome; phụ đề được ghi bằng ffmpeg, có thể vẽ khác với trong ứng dụng (ví dụ tên người nói). Nếu cài Chrome thì cách vẽ của chính ứng dụng sẽ được dùng." : "";
 
       const early: string[] = standIn ? [standIn] : [];
       early.push(...faceNotes);
       if (look.missingFont && !a.font_file && !a.font && !hidden) {
-        early.push("Projede kendi yüklediğin bir yazı tipi var; dosyası projede olmadığı için varsayılan yazı tipi kullanıldı (font_file ile verilebilir).");
+        early.push("Project có một font bạn tự tải lên; vì file không nằm trong project nên đã dùng font mặc định (có thể truyền bằng font_file).");
       }
       if (look.logo?.on && !a.logo_file) {
-        early.push("Projede logo açık; dosyası projede olmadığı için kullanılmadı (logo_file ile verilebilir).");
+        early.push("Project đang bật logo; vì file không nằm trong project nên không dùng (có thể truyền bằng logo_file).");
       }
       if (look.photo && !a.photo_file && a.picture === undefined) {
-        early.push("Projede arka plan fotoğrafı var; dosyası projede olmadığı için kullanılmadı (photo_file ile verilebilir).");
+        early.push("Project có ảnh nền; vì file không nằm trong project nên không dùng (có thể truyền bằng photo_file).");
       }
       if (!a.logo_file && (a.logo_corner !== undefined || a.logo_size !== undefined || a.logo_opacity !== undefined)) {
-        early.push("logo_corner, logo_size ve logo_opacity için logo_file da verilmeli.");
+        early.push("logo_corner, logo_size và logo_opacity cần truyền kèm logo_file.");
       }
       if (!a.photo_file && a.photo_blur !== undefined) {
-        early.push("photo_blur için photo_file da verilmeli.");
+        early.push("photo_blur cần truyền kèm photo_file.");
       }
-      if (!chrome && a.weight !== undefined) early.push("weight yalnızca Chrome yolunda var; ffmpeg yolunda yalnızca bold açık ya da kapalıdır.");
+      if (!chrome && a.weight !== undefined) early.push("weight chỉ có với Chrome; với ffmpeg chỉ có bold bật hoặc tắt.");
       const family = a.font_file ? undefined : (a.font ?? undefined);
       const fontId = family ? fontIdOf(family) : undefined;
       const preset = a.preset ?? (a.style ? STYLE_PRESET[a.style] : look.settings ? undefined : "sade");
@@ -1213,7 +1213,7 @@ server.registerTool(
       let drawnBy = "";
       if (chrome) {
         if (!kinetic && Object.keys(kineticPatch).length) {
-          early.push("kinetic_palette ve kinetic_backdrop yalnızca kinetik tipografi açıkken (kinetic parametresi ya da projede) kullanılır.");
+          early.push("kinetic_palette và kinetic_backdrop chỉ dùng khi kinetic typography đang bật (tham số kinetic hoặc trong project).");
         }
         const c: ChromeStyle = {
           settings: a.use_project ? look.settings : undefined,
@@ -1233,11 +1233,11 @@ server.registerTool(
             : undefined,
           photo: a.photo_file ? { file: abs(a.photo_file), blur: a.photo_blur ?? look.photoBlur } : undefined,
         };
-        if (a.bold !== undefined) early.push("bold Chrome yolunda yok; kalınlık için weight (100–900) kullanılır.");
+        if (a.bold !== undefined) early.push("Với Chrome không có bold; dùng weight (100–900) cho độ đậm.");
         const done = await renderChrome(t, opts, c, report);
         r = done;
-        drawnBy = `\nUygulamanın kendi çizimiyle yazıldı (Chrome, ${done.gpu}).`;
-        if (family && !fontId) r.notes.push(`"${family}" paketli yazı tiplerinden değil; Chrome yolunda yalnızca paketli olanlar kullanılır, projenin yazı tipi kalır.`);
+        drawnBy = `\nĐã ghi bằng cách vẽ của chính ứng dụng (Chrome, ${done.gpu}).`;
+        if (family && !fontId) r.notes.push(`"${family}" không phải font đi kèm; với Chrome chỉ dùng được font đi kèm, giữ font của project.`);
       } else {
         r = await renderCaptions(t, opts, report);
       }
@@ -1249,31 +1249,31 @@ server.registerTool(
       const used = given.length ? `\nProjeden: ${given.join(", ")}` : "";
       // What only the app's renderer draws is told about only when ffmpeg stood in for it.
       const notes = [...early, ...(chrome ? [] : look.chromeOnly.map((x) => x.note)), ...look.notes].map((n) => `\nNot: ${n}`).join("");
-      const dubbed = r.dubbed ? `\nSeslendirme karıştırıldı (orijinal ses %${Math.round(a.original_volume * 100)}).` : "";
+      const dubbed = r.dubbed ? `\nĐã trộn lồng tiếng (âm thanh gốc ${Math.round(a.original_volume * 100)}%).` : "";
       const more = r.notes.map((n) => `\nNot: ${n}`).join("");
-      return `Yazıldı: ${r.output}\n${r.size}, ${r.seconds.toFixed(1)} sn${r.cuts ? `, ${r.cuts} kesim` : ""}${drawnBy}${used}${dubbed}${notes}${more}`;
+      return `Đã ghi: ${r.output}\n${r.size}, ${r.seconds.toFixed(1)} giây${r.cuts ? `, ${r.cuts} chỗ cắt` : ""}${drawnBy}${used}${dubbed}${notes}${more}`;
     }),
 );
 
 server.registerTool(
   "retime_words",
   {
-    title: "Kelime zamanını düzelt",
+    title: "Sửa thời gian của từ",
     description:
-      "Bir satırın ya da tek kelimenin zamanını değiştirir (get_transcript lines ya da find_text'teki [ilk..son] aralığıyla). Ya yeni start ve end saniyesi verilir, ya da shift ile olduğu gibi öne (−) ya da geriye (+) kaydırılır. Zamanlar önceki ve sonraki kelimeleri geçmez; bitişik kelime aradaki sınırla birlikte uzar ya da kısalır.",
+      "Đổi thời gian của một dòng hoặc một từ (theo khoảng [đầu..cuối] trong get_transcript lines hoặc find_text). Truyền start và end mới theo giây, hoặc dùng shift để dời nguyên sớm hơn (−) hay muộn hơn (+). Thời gian không vượt qua từ trước và sau; từ liền kề dài ra hoặc ngắn lại cùng ranh giới ở giữa.",
     inputSchema: {
       id: z.string(),
       first: z.number().int().min(0),
       count: z.number().int().min(1).default(1),
-      start: z.number().min(0).optional().describe("Yeni başlangıç, saniye"),
-      end: z.number().min(0).optional().describe("Yeni bitiş, saniye"),
-      shift: z.number().optional().describe("Süresini değiştirmeden kaydır, saniye"),
+      start: z.number().min(0).optional().describe("Bắt đầu mới, giây"),
+      end: z.number().min(0).optional().describe("Kết thúc mới, giây"),
+      shift: z.number().optional().describe("Dời mà không đổi thời lượng, giây"),
     },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
-      if (a.first + a.count > t.words.length) throw new Error(`Aralık ${a.first}..${a.first + a.count - 1} dışarıda (0..${t.words.length - 1}).`);
+      if (a.first + a.count > t.words.length) throw new Error(`Khoảng ${a.first}..${a.first + a.count - 1} nằm ngoài (0..${t.words.length - 1}).`);
       if (a.shift === undefined && a.start === undefined && a.end === undefined) throw new Error("start, end ya da shift verilmeli.");
       const w0 = t.words[a.first];
       const w1 = t.words[a.first + a.count - 1];
@@ -1292,19 +1292,19 @@ server.registerTool(
 server.registerTool(
   "edit_translation",
   {
-    title: "Çeviriyi düzelt",
-    description: "get_transcript'in language=translation çıktısındaki [ilk..son] aralığındaki çeviri kelimelerini verilen metinle değiştirir. Boş metin siler.",
+    title: "Sửa bản dịch",
+    description: "Thay các từ bản dịch trong khoảng [đầu..cuối] của kết quả get_transcript language=translation bằng văn bản được truyền vào. Văn bản rỗng sẽ xóa.",
     inputSchema: { id: z.string(), first: z.number().int().min(0), count: z.number().int().min(1), text: z.string() },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
-      if (!t.translation) throw new Error("Bu transkriptin çevirisi yok.");
-      if (a.first >= t.translation.words.length) throw new Error(`Kelime sırası ${a.first} aralık dışında (0..${t.translation.words.length - 1}).`);
+      if (!t.translation) throw new Error("Transcript này chưa có bản dịch.");
+      if (a.first >= t.translation.words.length) throw new Error(`Thứ tự từ ${a.first} nằm ngoài khoảng (0..${t.translation.words.length - 1}).`);
       store.checkpoint(t, `edit_translation ${a.first}..${a.first + a.count - 1}`);
       t.translation = { ...t.translation, words: replaceRange(t.translation.words, a.first, a.count, a.text) };
       store.save(t);
-      return text(`Güncellendi. ${summary(t)}`);
+      return text(`Đã cập nhật. ${summary(t)}`);
     } catch (e) {
       return fail(e);
     }
@@ -1314,9 +1314,9 @@ server.registerTool(
 server.registerTool(
   "assign_speaker",
   {
-    title: "Konuşmacı ata",
+    title: "Gán người nói",
     description:
-      "Bir satırı ya da zaman aralığını bir konuşmacıya verir (kelime aralığı first+count ya da start+end saniye). speaker mevcut bir konuşmacının sırasıdır; yeni bir kişi için konuşmacı sayısına eşit bir sıra verilir (name ile adlanır). tell_speakers'ın yanlış böldüğü yeri düzeltir; konuşmacı hiç ayrılmamışsa elle de başlanabilir.",
+      "Gán một dòng hoặc một khoảng thời gian cho một người nói (khoảng từ first+count hoặc start+end theo giây). speaker là thứ tự của một người nói hiện có; với người mới, truyền thứ tự bằng số người nói (đặt tên bằng name). Dùng để sửa chỗ tell_speakers tách sai; nếu chưa tách người nói thì cũng có thể bắt đầu bằng tay.",
     inputSchema: {
       id: z.string(),
       speaker: z.number().int().min(0),
@@ -1324,7 +1324,7 @@ server.registerTool(
       count: z.number().int().min(1).default(1),
       start: z.number().min(0).optional(),
       end: z.number().min(0).optional(),
-      name: z.string().optional().describe("Yeni konuşmacının adı"),
+      name: z.string().optional().describe("Tên của người nói mới"),
     },
   },
   async (a) => {
@@ -1333,13 +1333,13 @@ server.registerTool(
       let start = a.start;
       let end = a.end;
       if (a.first !== undefined) {
-        if (a.first + a.count > t.words.length) throw new Error(`Aralık ${a.first}..${a.first + a.count - 1} dışarıda (0..${t.words.length - 1}).`);
+        if (a.first + a.count > t.words.length) throw new Error(`Khoảng ${a.first}..${a.first + a.count - 1} nằm ngoài (0..${t.words.length - 1}).`);
         start = t.words[a.first].start;
         end = t.words[a.first + a.count - 1].end;
       }
-      if (start === undefined || end === undefined || end <= start) throw new Error("Bir kelime aralığı (first, count) ya da zaman aralığı (start, end) verilmeli.");
+      if (start === undefined || end === undefined || end <= start) throw new Error("Cần truyền khoảng từ (first, count) hoặc khoảng thời gian (start, end).");
       const sp = t.speakers ?? { names: [], turns: [] };
-      if (a.speaker > sp.names.length) throw new Error(`Konuşmacı ${a.speaker} yok; yeni kişi için ${sp.names.length} verilmeli (0..${sp.names.length - 1} mevcut).`);
+      if (a.speaker > sp.names.length) throw new Error(`Không có người nói ${a.speaker}; với người mới hãy truyền ${sp.names.length} (hiện có 0..${sp.names.length - 1}).`);
       store.checkpoint(t, `assign_speaker ${a.speaker} ${start.toFixed(1)}–${end.toFixed(1)}`);
       let next = assign(sp, start, end, a.speaker);
       // Unused speakers are dropped and the rest renumbered, so the new one is found by the turn it was given.
@@ -1347,7 +1347,7 @@ server.registerTool(
       if (a.name && given !== undefined) next = rename(next, given, a.name);
       t.speakers = next;
       store.save(t);
-      return text(`Konuşmacılar: ${next.names.join(", ")}`);
+      return text(`Người nói: ${next.names.join(", ")}`);
     } catch (e) {
       return fail(e);
     }
@@ -1357,20 +1357,20 @@ server.registerTool(
 server.registerTool(
   "merge_speakers",
   {
-    title: "Konuşmacıları birleştir",
-    description: "Aynı kişi iki kez çıktıysa birini ötekine katar: from'un bütün konuşmaları into'nun olur, from silinir ve sonrakiler yeniden numaralanır.",
+    title: "Gộp người nói",
+    description: "Nếu cùng một người xuất hiện hai lần thì gộp một vào người kia: mọi lượt nói của from thành của into, from bị xóa và những người sau được đánh số lại.",
     inputSchema: { id: z.string(), from: z.number().int().min(0), into: z.number().int().min(0) },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
-      if (!t.speakers) throw new Error("Önce tell_speakers çalıştırılmalı.");
+      if (!t.speakers) throw new Error("Hãy chạy tell_speakers trước.");
       const n = t.speakers.names.length;
-      if (a.from >= n || a.into >= n || a.from === a.into) throw new Error(`Geçersiz konuşmacılar: 0..${n - 1} arasında, birbirinden farklı iki sıra verilmeli.`);
+      if (a.from >= n || a.into >= n || a.from === a.into) throw new Error(`Người nói không hợp lệ: cần truyền hai thứ tự khác nhau trong khoảng 0..${n - 1}.`);
       store.checkpoint(t, `merge_speakers ${a.from} → ${a.into}`);
       t.speakers = merge(t.speakers, a.from, a.into);
       store.save(t);
-      return text(`Konuşmacılar: ${t.speakers.names.join(", ")}`);
+      return text(`Người nói: ${t.speakers.names.join(", ")}`);
     } catch (e) {
       return fail(e);
     }
@@ -1380,14 +1380,14 @@ server.registerTool(
 server.registerTool(
   "apply_numbers",
   {
-    title: "Sayı yazımı",
-    description: "Transkriptteki sayıları seçilen biçimde yazar: rule (1–9 yazıyla, 10 ve üstü rakamla, TDK'ya göre), all (hepsi rakamla) ya da keep (dokunma). Metni düzelttikten sonra yeniden uygulamak için. Yalnızca Türkçe transkriptte çalışır.",
+    title: "Cách viết số",
+    description: "Viết các số trong transcript theo cách đã chọn: rule (1–9 bằng chữ, từ 10 trở lên bằng chữ số, theo TDK), all (tất cả bằng chữ số) hoặc keep (giữ nguyên). Dùng để áp dụng lại sau khi sửa văn bản. Chỉ chạy với transcript tiếng Thổ Nhĩ Kỳ.",
     inputSchema: { id: z.string(), mode: z.enum(["rule", "all", "keep"]).default("rule") },
   },
   async (a) => {
     try {
       const t = store.load(a.id);
-      if (t.lang !== "tr") throw new Error("Sayı kuralları Türkçe transkript içindir.");
+      if (t.lang !== "tr") throw new Error("Quy tắc số chỉ dành cho transcript tiếng Thổ Nhĩ Kỳ.");
       store.checkpoint(t, `apply_numbers ${a.mode}`);
       const next = writeNumbers(t.words, a.mode);
       t.words = next;
@@ -1402,20 +1402,20 @@ server.registerTool(
 server.registerTool(
   "punctuate",
   {
-    title: "Noktalama ve büyük harf",
-    description: "Transkripti yeniden noktalar ve büyük harfle yazar (Seda'nın formatter modeliyle), sonra sayıları yazar. Metni elle düzelttikten sonra ya da noktalamasız kalmış bir transkriptte kullanılır. Yalnızca Türkçe transkriptte çalışır.",
+    title: "Dấu câu và chữ hoa",
+    description: "Thêm lại dấu câu và chữ hoa cho transcript (bằng model formatter của Seda), sau đó viết số. Dùng sau khi sửa văn bản bằng tay hoặc với transcript chưa có dấu câu. Chỉ chạy với transcript tiếng Thổ Nhĩ Kỳ.",
     inputSchema: { id: z.string(), numbers: z.enum(["rule", "all", "keep"]).default("rule"), background: Background },
   },
   (a, extra) =>
     heavy("punctuate", extra as unknown as Extra, a.background, async (report) => {
       const t = store.load(a.id);
-      if (t.lang !== "tr") throw new Error("Noktalama modeli Türkçe içindir.");
-      report(0, "noktalama modeli yükleniyor");
+      if (t.lang !== "tr") throw new Error("Model dấu câu chỉ dành cho tiếng Thổ Nhĩ Kỳ.");
+      report(0, "đang nạp model dấu câu");
       const written = await punctuate(t.words, report);
       store.checkpoint(t, "punctuate");
       t.words = writeNumbers(written, a.numbers);
       store.save(t);
-      return `Noktalandı. ${summary(t)}\n${render(t, "lines", "transcript").slice(0, 3000)}`;
+      return `Đã thêm dấu câu. ${summary(t)}\n${render(t, "lines", "transcript").slice(0, 3000)}`;
     }),
 );
 
@@ -1423,13 +1423,13 @@ server.registerTool(
   "undo",
   {
     title: "Geri al",
-    description: "Transkriptteki son düzenlemeyi (ya da son steps düzenlemeyi) geri alır: kelimeler, zamanlar, çeviri ve konuşmacılar önceki hâline döner. Son 20 düzenleme saklanır.",
+    description: "Hoàn tác chỉnh sửa gần nhất (hoặc steps chỉnh sửa gần nhất) của transcript: từ, thời gian, bản dịch và người nói trở về trạng thái trước. Lưu 20 chỉnh sửa gần nhất.",
     inputSchema: { id: z.string(), steps: z.number().int().min(1).max(20).default(1) },
   },
   async (a) => {
     try {
       const labels = store.undo(a.id, a.steps);
-      return text(`Geri alındı: ${labels.join(", ")}\n${summary(store.load(a.id))}`);
+      return text(`Đã hoàn tác: ${labels.join(", ")}\n${summary(store.load(a.id))}`);
     } catch (e) {
       return fail(e);
     }
@@ -1439,13 +1439,13 @@ server.registerTool(
 server.registerTool(
   "history",
   {
-    title: "Düzenleme geçmişi",
-    description: "Geri alınabilecek düzenlemeleri, en yenisi önce, listeler.",
+    title: "Lịch sử chỉnh sửa",
+    description: "Liệt kê các chỉnh sửa có thể hoàn tác, mới nhất trước.",
     inputSchema: { id: z.string() },
   },
   async (a) => {
     const h = store.history(a.id);
-    return text(h.length ? h.map((x, i) => `${i + 1}. ${x.label}  (${x.at.slice(0, 19).replace("T", " ")})`).join("\n") : "Geri alınacak bir düzenleme yok.");
+    return text(h.length ? h.map((x, i) => `${i + 1}. ${x.label}  (${x.at.slice(0, 19).replace("T", " ")})`).join("\n") : "Không có chỉnh sửa nào để hoàn tác.");
   },
 );
 
@@ -1454,22 +1454,22 @@ const VoiceShape = {
     .enum(["ema", "mini", "ahenk", "supertonic", "chatterbox"])
     .default("ema")
     .describe(
-      "Ses modeli: ema (EMA Lightning, varsayılan), mini (Antalia Mini), ahenk (Ahenk Cep: rakamları en iyi okuyan, biraz yavaş), supertonic (tr, en, de, fr, es, ru; 10 ses), chatterbox (tr, en, de, fr, es, ru; başka dile çeviride her konuşmacıyı kendi sesiyle okur, ayrıca hazır erkek ve kadın ses; 866 MB, işlemcide gerçek zamanın yaklaşık 2 katı sürer). Türkçe dışındaki diller Supertonic ya da Chatterbox'tır.",
+      "Model giọng nói: ema (EMA Lightning, mặc định), mini (Antalia Mini), ahenk (Ahenk Cep: đọc chữ số tốt nhất, hơi chậm), supertonic (tr, en, de, fr, es, ru; 10 giọng), chatterbox (tr, en, de, fr, es, ru; khi dịch sang ngôn ngữ khác đọc mỗi người nói bằng giọng của chính họ, ngoài ra có giọng nam và nữ có sẵn; 866 MB, trên CPU mất khoảng gấp 2 thời gian thực). Các ngôn ngữ ngoài tiếng Thổ Nhĩ Kỳ dùng Supertonic hoặc Chatterbox.",
     ),
   style: z
     .enum(["M1", "M2", "M3", "M4", "M5", "F1", "F2", "F3", "F4", "F5", "male", "female", "own"])
     .optional()
     .describe(
-      "Supertonic'te M1–M5 (erkek), F1–F5 (kadın), varsayılan M3. Chatterbox'ta male, female ya da own: own her konuşmacıyı dosyadaki kendi sesiyle okur ve yalnızca dosyanın dilinden başka bir dile seslendirmede olur (aynı dilde birinin ağzına söylemediği sözü koymamak için); Chatterbox'ta varsayılan, izin varsa own, yoksa male",
+      "Với Supertonic là M1–M5 (nam), F1–F5 (nữ), mặc định M3. Với Chatterbox là male, female hoặc own: own đọc mỗi người nói bằng giọng của chính họ trong file và chỉ dùng khi lồng tiếng sang ngôn ngữ khác ngôn ngữ của file (để không đặt vào miệng ai đó lời họ không nói trong cùng ngôn ngữ); mặc định với Chatterbox là own nếu được phép, không thì male",
     ),
-  pitch: z.number().min(-4).max(4).default(0).describe("Ses tonu, yarım ton adımlarla; negatif daha kalın. Supertonic ve Chatterbox'ta yok"),
-  seed: z.number().int().min(0).default(0).describe("Aynı sesi farklı bir vurguyla okutur"),
+  pitch: z.number().min(-4).max(4).default(0).describe("Tông giọng, theo bước nửa cung; âm là trầm hơn. Không có với Supertonic và Chatterbox"),
+  seed: z.number().int().min(0).default(0).describe("Đọc cùng giọng với ngữ điệu khác"),
 };
 
 const SpeakerVoices = z
   .array(
     z.object({
-      speaker: z.string().describe("Konuşmacının adı (tell_speakers, rename_speaker) ya da numarası (1'den)"),
+      speaker: z.string().describe("Tên người nói (tell_speakers, rename_speaker) hoặc số thứ tự (từ 1)"),
       voice: VoiceShape.voice.removeDefault().optional(),
       style: VoiceShape.style,
       pitch: VoiceShape.pitch.removeDefault().optional(),
@@ -1477,15 +1477,15 @@ const SpeakerVoices = z
     }),
   )
   .optional()
-  .describe("Konuşmacı başına ses (önce tell_speakers çalışmış olmalı). Projede (uygulamada) konuşmacıya verilmiş ses varsa o temel alınır; verilmeyen alan buradan ya da yukarıdaki ses ayarından gelir; sesi olmayan konuşmacı ana sesle okunur.");
+  .describe("Giọng cho từng người nói (cần chạy tell_speakers trước). Nếu trong project (ứng dụng) người nói đã có giọng thì lấy giọng đó làm gốc; trường không truyền lấy từ đây hoặc từ thiết lập giọng phía trên; người nói không có giọng riêng được đọc bằng giọng chính.");
 
-const CHATTERBOX_STYLE: Record<string, string> = { own: "kendi sesi", male: "erkek", female: "kadın" };
+const CHATTERBOX_STYLE: Record<string, string> = { own: "giọng của chính họ", male: "nam", female: "nữ" };
 const voiceLabel = (v: Voice) =>
   `${VOICE_INFO[v.model].name}${v.model === "supertonic" ? ` ${v.style}` : v.model === "chatterbox" ? ` (${CHATTERBOX_STYLE[v.style] ?? v.style})` : ""}`;
 
 /** Why a speaker's own voice cannot be used here; the rule is the app's (src/tts/voice.ts, OWN_VOICE). */
 const OWN_SAME_LANG =
-  "Kendi ses (style: own) yalnızca dosyanın dilinden başka bir dile seslendirmede kullanılır: aynı dilde birinin sesiyle söylemediği sözleri söyletmek olur. Önce translate, sonra language=translation; ya da Chatterbox'ın hazır sesi (male, female).";
+  "Giọng của chính họ (style: own) chỉ dùng khi lồng tiếng sang ngôn ngữ khác với ngôn ngữ của file: nếu cùng ngôn ngữ thì sẽ thành bắt ai đó nói những lời họ không nói. Hãy chạy translate trước, rồi language=translation; hoặc dùng giọng có sẵn của Chatterbox (male, female).";
 
 /** Each listed speaker's voice, by the speaker's number: the base voice with what was given on top. */
 function speakerVoicesOf(
@@ -1502,12 +1502,12 @@ function speakerVoicesOf(
     if (own) out.set(i, { name, voice: fitVoice({ ...own, lang } as Voice) });
   });
   if (!asked?.length) return out;
-  if (!names?.length) throw new Error("Konuşmacı başına ses için önce tell_speakers ile konuşmacılar ayrılmalı.");
+  if (!names?.length) throw new Error("Để có giọng cho từng người nói, cần tách người nói bằng tell_speakers trước.");
   for (const x of asked) {
     const wanted = x.speaker.trim();
     const byName = names.findIndex((n) => n.toLowerCase() === wanted.toLowerCase());
     const index = byName >= 0 ? byName : /^\d+$/.test(wanted) ? Number(wanted) - 1 : -1;
-    if (index < 0 || index >= names.length) throw new Error(`"${x.speaker}" diye bir konuşmacı yok; olanlar: ${names.map((n, i) => `${i + 1}. ${n}`).join(", ")}.`);
+    if (index < 0 || index >= names.length) throw new Error(`Không có người nói "${x.speaker}"; hiện có: ${names.map((n, i) => `${i + 1}. ${n}`).join(", ")}.`);
     const given = { ...(x.voice && { model: x.voice }), ...(x.style && { style: x.style }), ...(x.pitch !== undefined && { pitch: x.pitch }), ...(x.seed !== undefined && { seed: x.seed }) };
     out.set(index, { name: names[index], voice: fitVoice({ ...(out.get(index)?.voice ?? base), ...given, lang }) });
   }
@@ -1526,12 +1526,12 @@ const SAMPLE: Record<VoiceLang, string> = {
 
 /** `ownAllowed`: the dub is of a file, into another language than its own (OWN_VOICE). */
 function voiceOf(a: { voice: VoiceModel; style?: string; pitch: number; seed: number }, lang: string, ownAllowed = false) {
-  if (!isMtLang(lang)) throw new Error(`Seslendirme ${LANG_NAMES[lang] ?? lang} için yok; okunabilen diller: tr, en, de, fr, es, ru.`);
+  if (!isMtLang(lang)) throw new Error(`Không có lồng tiếng cho ${LANG_NAMES[lang] ?? lang}; các ngôn ngữ đọc được: tr, en, de, fr, es, ru.`);
   if (a.style === OWN_VOICE && !ownAllowed) throw new Error(OWN_SAME_LANG);
   const style = a.style ?? (a.voice === "chatterbox" ? (ownAllowed ? OWN_VOICE : "male") : "M3");
   const asked: Voice = { lang, model: a.voice, style, pitch: a.pitch, seed: a.seed };
   const voice = fitVoice(asked);
-  const note = voice.model !== asked.model ? `\nNot: ${lang === "tr" ? "Bu sesi" : `${LANG_NAMES[lang]} dilini`} yalnızca Supertonic ve Chatterbox okur; ses Supertonic'e çevrildi.` : "";
+  const note = voice.model !== asked.model ? `\nLưu ý: ${lang === "tr" ? "Giọng này" : LANG_NAMES[lang]} chỉ Supertonic và Chatterbox đọc được; đã chuyển giọng sang Supertonic.` : "";
   return { voice, note };
 }
 
@@ -1540,22 +1540,22 @@ server.registerTool(
   {
     title: "Seslendir",
     description:
-      "Transkripti (ya da çevirisini) yapay bir sesle okuyup her satırı kendi zamanında yerleştirir. Yerine sığmayan satır 1,35 kata kadar (Supertonic 1,15, Chatterbox 1,3) hızlı okunur, taşan son satırlar öncekilerin sessizliğine kayar. Sonuç kaydedilir: render_captions seslendirmeyi videoya karıştırır, altyazıyı sesin zamanına uydurur; export_dub WAV olarak verir. Videoya başka dilde voice-over için (tr, en, de, fr, es, ru) önce translate, sonra language=translation; Türkçe dışındaki diller Supertonic ya da Chatterbox ile okunur. Herkes kendi sesiyle konuşsun diye: tell_speakers, translate, sonra voice=chatterbox (style own varsayılan): her konuşmacının sesi dosyada tek başına konuştuğu en temiz yerden alınır. Kendi ses yalnızca başka dile çeviride olur. Chatterbox işlemcide gerçek zamanın yaklaşık 2 katı sürer (1 dakikalık seslendirme ~2 dakika; uzun işte background kullan); diğer sesler hızlıdır.",
+      "Đọc transcript (hoặc bản dịch) bằng giọng nhân tạo và đặt mỗi dòng đúng thời điểm của nó. Dòng nào không vừa được đọc nhanh tới 1,35 lần (Supertonic 1,15, Chatterbox 1,3), các dòng cuối bị tràn sẽ lấn vào khoảng lặng của dòng trước. Kết quả được lưu: render_captions trộn lồng tiếng vào video và khớp phụ đề với thời gian giọng đọc; export_dub xuất ra WAV. Để voice-over video sang ngôn ngữ khác (tr, en, de, fr, es, ru), chạy translate trước, rồi language=translation; các ngôn ngữ ngoài tiếng Thổ Nhĩ Kỳ được đọc bằng Supertonic hoặc Chatterbox. Để mỗi người nói bằng giọng của chính họ: tell_speakers, translate, rồi voice=chatterbox (mặc định style own): giọng của mỗi người được lấy từ chỗ sạch nhất mà họ nói một mình trong file. Giọng của chính họ chỉ dùng khi dịch sang ngôn ngữ khác. Chatterbox trên CPU mất khoảng gấp 2 thời gian thực (1 phút lồng tiếng ~2 phút; job dài hãy dùng background); các giọng khác nhanh.",
     inputSchema: { id: z.string(), language: Language, ...VoiceShape, speaker_voices: SpeakerVoices, background: Background },
   },
   (a, extra) =>
     heavy("dub", extra as unknown as Extra, a.background, async (report) => {
       const t = store.load(a.id);
       const tr = a.language === "translation";
-      if (tr && !t.translation) throw new Error("Bu transkriptin çevirisi yok; önce translate çalıştırılmalı.");
+      if (tr && !t.translation) throw new Error("Transcript này chưa có bản dịch; hãy chạy translate trước.");
       const words = tr ? t.translation!.words : t.words;
       const lang = tr ? t.translation!.lang : t.lang;
-      if (!words.length) throw new Error("Okunacak metin yok.");
+      if (!words.length) throw new Error("Không có văn bản để đọc.");
       const ownAllowed = tr && lang !== t.lang && !!t.source;
       const { voice, note } = voiceOf(a, lang, ownAllowed);
       const allLines = dubLines(words, dubBySentence(lang, t.lang));
       const lines = t.range ? allLines.filter((l) => l.end > t.range!.start && l.start < t.range!.end) : allLines;
-      if (!lines.length) throw new Error("Seçili bölümde okunacak metin yok.");
+      if (!lines.length) throw new Error("Đoạn đã chọn không có văn bản để đọc.");
       const keyWords = t.range ? words.filter((w) => w.end > t.range!.start && w.start < t.range!.end) : words;
       // A line is read by whoever says its first word.
       const per = speakerVoicesOf(a.speaker_voices, t, voice, voice.lang);
@@ -1589,8 +1589,8 @@ server.registerTool(
       };
       saveDub(t.id, meta, clips);
       const spoken = meta.clips.reduce((n, c) => n + c.seconds, 0);
-      const warn = overflow ? `\nUyarı: ${overflow.start.toFixed(1)}. saniyedeki son cümle sığmıyor, ${overflow.seconds.toFixed(1)} sn taşıyor; cümle kısaltılabilir.` : "";
-      return `Seslendirildi: ${meta.clips.length}/${lines.length} satır, ${spoken.toFixed(1)} sn ses (${voiceLabel(voice)}), ${meta.elapsed.toFixed(1)} sn sürdü.${per.size ? `\n${[...per].map(([, x]) => `${x.name}: ${voiceLabel(x.voice)}`).join(", ")}` : ""}${warn}${note}`;
+      const warn = overflow ? `\nCảnh báo: câu cuối ở giây ${overflow.start.toFixed(1)} không vừa, tràn ${overflow.seconds.toFixed(1)} giây; có thể rút ngắn câu.` : "";
+      return `Đã lồng tiếng: ${meta.clips.length}/${lines.length} dòng, ${spoken.toFixed(1)} giây âm thanh (${voiceLabel(voice)}), mất ${meta.elapsed.toFixed(1)} giây.${per.size ? `\n${[...per].map(([, x]) => `${x.name}: ${voiceLabel(x.voice)}`).join(", ")}` : ""}${warn}${note}`;
     }),
 );
 
@@ -1598,17 +1598,17 @@ server.registerTool(
   "export_dub",
   {
     title: "Seslendirmeyi WAV yaz",
-    description: "dub ile yapılmış seslendirmeyi (orijinal ses karışmadan) 16 bit, 48 kHz, mono WAV dosyası olarak yazar.",
-    inputSchema: { id: z.string(), output: z.string().describe("Yazılacak .wav dosyasının yolu") },
+    description: "Ghi phần lồng tiếng làm bằng dub (không trộn âm thanh gốc) ra file WAV 16 bit, 48 kHz, mono.",
+    inputSchema: { id: z.string(), output: z.string().describe("Đường dẫn file .wav sẽ ghi") },
   },
   async (a) => {
     try {
       store.load(a.id);
-      if (!loadDub(a.id) || !existsSync(dubWavPath(a.id))) throw new Error("Bu transkriptin seslendirmesi yok; önce dub çalıştırılmalı.");
+      if (!loadDub(a.id) || !existsSync(dubWavPath(a.id))) throw new Error("Transcript này chưa được lồng tiếng; hãy chạy dub trước.");
       const out = abs(a.output);
       mkdirSync(dirname(out), { recursive: true });
       copyFileSync(dubWavPath(a.id), out);
-      return text(`Yazıldı: ${out}`);
+      return text(`Đã ghi: ${out}`);
     } catch (e) {
       return fail(e);
     }
@@ -1619,11 +1619,11 @@ server.registerTool(
   "preview_voice",
   {
     title: "Sesi dinle",
-    description: "Bir sesin kısa bir örneğini WAV dosyası olarak yazar; seslendirmeden önce ses, ton ve seed seçmek için. Metin verilmezse örnek bir cümle okunur.",
+    description: "Ghi một mẫu ngắn của giọng ra file WAV; để chọn giọng, tông và seed trước khi lồng tiếng. Nếu không truyền văn bản thì đọc một câu mẫu.",
     inputSchema: {
-      output: z.string().describe("Yazılacak .wav dosyasının yolu"),
+      output: z.string().describe("Đường dẫn file .wav sẽ ghi"),
       text: z.string().optional(),
-      lang: z.enum(MT_CODES).default("tr").describe("Okunacak dil: tr, en, de, fr, es, ru"),
+      lang: z.enum(MT_CODES).default("tr").describe("Ngôn ngữ đọc: tr, en, de, fr, es, ru"),
       ...VoiceShape,
       background: Background,
     },
@@ -1632,25 +1632,25 @@ server.registerTool(
     heavy("preview_voice", extra as unknown as Extra, a.background, async (report) => {
       const { voice, note } = voiceOf(a, a.lang as VoiceLang);
       const sample = a.text?.trim() || SAMPLE[a.lang as VoiceLang];
-      report(0, "ses yükleniyor");
+      report(0, "đang nạp giọng");
       const audio = await speak(await speaker(voice.model), sample, voice);
       const out = abs(a.output);
       writeDubWav(out, [{ line: 0, start: 0, audio }], 0);
-      return `Yazıldı: ${out} (${(audio.length / 48000).toFixed(1)} sn)${note}`;
+      return `Đã ghi: ${out} (${(audio.length / 48000).toFixed(1)} giây)${note}`;
     }),
 );
 
 server.registerTool(
   "speak_text",
   {
-    title: "Metin seslendir",
+    title: "Đọc văn bản",
     description:
-      "Dosya olmadan, yazılan ya da yapıştırılan metni yapay sesle okur. Her cümle ya da satır ayrı okunur; kelimeler sesin zamanıyla bir transkripte yerleşir (ses WAV dosyası o transkriptin medyası olur). Çıkan transkriptle render_captions koyu zeminli, seslendirmeli altyazılı bir video yapar. output verilirse WAV ayrıca oraya yazılır.",
+      "Đọc văn bản được viết hoặc dán bằng giọng nhân tạo, không cần file. Mỗi câu hoặc dòng được đọc riêng; các từ được đặt vào một transcript theo thời gian của giọng đọc (file WAV trở thành media của transcript đó). Với transcript này, render_captions tạo video có phụ đề, nền tối và lồng tiếng. Nếu truyền output thì WAV cũng được ghi vào đó.",
     inputSchema: {
       text: z.string().min(1),
-      lang: z.enum(MT_CODES).default("tr").describe("Okunacak dil: tr, en, de, fr, es, ru"),
+      lang: z.enum(MT_CODES).default("tr").describe("Ngôn ngữ đọc: tr, en, de, fr, es, ru"),
       name: z.string().optional(),
-      output: z.string().optional().describe("WAV'ın ayrıca yazılacağı yol"),
+      output: z.string().optional().describe("Đường dẫn ghi thêm file WAV"),
       ...VoiceShape,
       background: Background,
     },
@@ -1659,7 +1659,7 @@ server.registerTool(
     heavy("speak_text", extra as unknown as Extra, a.background, async (report) => {
       const { voice, note } = voiceOf(a, a.lang as VoiceLang);
       const words = wordsFromText(a.text);
-      if (!words.length) throw new Error("Okunacak metin yok.");
+      if (!words.length) throw new Error("Không có văn bản để đọc.");
       const lines = dubLines(words, dubBySentence(a.lang, a.lang));
       // No media clock: lines follow one another.
       const { clips } = await placeLines(lines, 0, 0, voice, report);
@@ -1676,33 +1676,33 @@ server.registerTool(
         mkdirSync(dirname(out), { recursive: true });
         copyFileSync(wav, out);
       }
-      return `${summary(t)}\n${duration.toFixed(1)} sn ses: ${wav}${a.output ? `\nAyrıca yazıldı: ${abs(a.output)}` : ""}${note}`;
+      return `${summary(t)}\n${duration.toFixed(1)} giây âm thanh: ${wav}${a.output ? `\nĐã ghi thêm: ${abs(a.output)}` : ""}${note}`;
     }),
 );
 
 server.registerTool(
   "job_status",
   {
-    title: "İş durumu",
-    description: "Arka planda başlatılan bir işin durumunu ve bittiyse sonucunu verir. job_id verilmezse bütün işleri listeler.",
+    title: "Trạng thái job",
+    description: "Cho biết trạng thái của một job chạy nền và kết quả nếu đã xong. Nếu không truyền job_id thì liệt kê mọi job.",
     inputSchema: { job_id: z.string().optional() },
   },
   async (a) => {
     if (!a.job_id) {
       const all = jobs.list();
-      return text(all.length ? all.map(jobs.describe).join("\n") : "Kayıtlı iş yok.");
+      return text(all.length ? all.map(jobs.describe).join("\n") : "Không có job nào.");
     }
     const j = jobs.get(a.job_id);
-    return j ? text(jobs.describe(j)) : fail(`"${a.job_id}" kimlikli iş yok (sunucu yeniden başlamış olabilir).`);
+    return j ? text(jobs.describe(j)) : fail(`Không có job có ID "${a.job_id}" (server có thể đã khởi động lại).`);
   },
 );
 
 server.registerTool(
   "cancel_job",
   {
-    title: "İşi durdur",
-    description: "Çalışan ya da sırada bekleyen bir arka plan işini (transcribe, dub, render_captions vb.) ve varsa Chrome / ffmpeg sürecini durdurur. job_id verilmezse o an çalışan (yoksa sıradaki son) işi durdurur.",
-    inputSchema: { job_id: z.string().optional().describe("Durdurulacak işin kimliği (j1, j2...); verilmezse çalışan iş") },
+    title: "Dừng job",
+    description: "Dừng một job nền đang chạy hoặc đang chờ (transcribe, dub, render_captions...) và tiến trình Chrome / ffmpeg nếu có. Nếu không truyền job_id thì dừng job đang chạy (nếu không có thì job cuối trong hàng đợi).",
+    inputSchema: { job_id: z.string().optional().describe("ID của job cần dừng (j1, j2...); nếu không truyền là job đang chạy") },
   },
   async (a) => {
     try {

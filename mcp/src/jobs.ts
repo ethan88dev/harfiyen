@@ -19,7 +19,7 @@ export interface Job {
 
 export type Report = (share: number, message?: string) => void;
 
-export const CANCELLED = "İptal edildi.";
+export const CANCELLED = "Đã hủy.";
 
 const jobs = new Map<string, Job>();
 const controllers = new Map<string, AbortController>();
@@ -35,7 +35,7 @@ export function throwIfCancelled() {
 }
 
 export function start(tool: string, work: (report: Report) => Promise<string>, onProgress?: (job: Job) => void): { job: Job; done: Promise<Job> } {
-  const job: Job = { id: `j${++counter}`, tool, state: "queued", progress: 0, message: "sırada", started: Date.now() };
+  const job: Job = { id: `j${++counter}`, tool, state: "queued", progress: 0, message: "đang chờ", started: Date.now() };
   const ctrl = new AbortController();
   jobs.set(job.id, job);
   controllers.set(job.id, ctrl);
@@ -45,7 +45,7 @@ export function start(tool: string, work: (report: Report) => Promise<string>, o
       return job;
     }
     job.state = "running";
-    job.message = "başladı";
+    job.message = "đã bắt đầu";
     try {
       job.result = await activeSignal.run(ctrl.signal, () =>
         work((share, message) => {
@@ -80,7 +80,7 @@ export function cancel(id?: string): Job {
   const job = id
     ? jobs.get(id)
     : ([...jobs.values()].find((j) => j.state === "running") ?? [...jobs.values()].reverse().find((j) => j.state === "queued"));
-  if (!job) throw new Error(id ? `"${id}" kimlikli iş yok.` : "Çalışan ya da sırada bekleyen bir iş yok.");
+  if (!job) throw new Error(id ? `Không có job có ID "${id}".` : "Không có job nào đang chạy hoặc đang chờ.");
   if (job.state === "running" || job.state === "queued") {
     job.state = "cancelled";
     job.message = "iptal edildi";

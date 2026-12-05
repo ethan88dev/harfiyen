@@ -1,6 +1,6 @@
-// The interface's strings in English. Checked against tr.ts: every entry, with the same parameters.
+// The interface's strings in English. Checked against vi.ts: every entry, with the same parameters.
 
-import type { Messages } from "./tr";
+import type { Messages } from "./vi";
 
 const names = new Intl.DisplayNames(["en"], { type: "language" });
 const lang = (code: string) => names.of(code) ?? code;
@@ -31,7 +31,7 @@ export const en: Messages = {
     playerNote: "The area around the player stays dark in both themes, so the video's colours look right.",
     language: "Language",
     languageSystem: "Browser language",
-    languageSystemNote: (name) => `Currently ${name}. Opens in English unless your browser is set to Turkish.`,
+    languageSystemNote: (name) => `Currently ${name}. Opens in English unless your browser is set to Vietnamese.`,
     languageNote: "The page reloads when the language changes; saved projects stay where they are.",
     languageBusy: "Work is in progress; changing the language will stop it.",
   },
@@ -59,7 +59,7 @@ export const en: Messages = {
     privacy: "Privacy",
     version: "Version",
     blurb:
-      "Transcribe, translate, dub, caption and export video right in your browser. Turkish and English are supported. Everything runs on your computer; your file is never uploaded.",
+      "Transcribe, translate, dub, caption and export video right in your browser. The interface is in Vietnamese and English. Everything runs on your computer; your file is never uploaded.",
     madeByBefore: "Made by",
     madeByAfter: "",
   },
@@ -735,9 +735,9 @@ export const en: Messages = {
   },
   inspector: {
     numbersRule: "By the rules",
-    numbersRuleSample: "Saat 15.30'da 15 kişi geldi, üç kişi kaldı.",
+    numbersRuleSample: "At 15.30, 15 people came and three stayed.",
     numbersAll: "All as digits",
-    numbersAllSample: "Saat 15.30'da 15 kişi geldi, 3 kişi kaldı.",
+    numbersAllSample: "At 15.30, 15 people came and 3 stayed.",
     numbersKeep: "Leave as is",
     numbersKeepSample: "Numbers are left alone. The previous change can be undone with ⌘Z.",
     transcribe: "Transcribe",
@@ -1028,7 +1028,7 @@ export const en: Messages = {
     dropToStart: "Drop it to start",
     openMedia: "Open a video or audio file",
     intro:
-      "Transcribes speech, translates it, dubs it and burns captions into the video. Turkish and English are supported. Everything runs on this computer, on the graphics card; your file is never uploaded.",
+      "Transcribes speech, translates it, dubs it and burns captions into the video. The interface is in Vietnamese and English. Everything runs on this computer, on the graphics card; your file is never uploaded.",
     openFile: "Open file",
     cancelWaiting: "Preparing the model, cancel",
     startMic: "Start with microphone",

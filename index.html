@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="tr">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="description" content="Türkçe ve İngilizce konuşmayı tarayıcıda yazıya döker, çevirir, yapay sesle seslendirir ve altyazıyı videonun içine yazar. Dosyan bilgisayarından çıkmaz." />
+    <meta name="description" content="Chuyển lời nói tiếng Thổ Nhĩ Kỳ và tiếng Anh thành văn bản ngay trong trình duyệt, dịch, lồng tiếng bằng giọng nhân tạo và ghi phụ đề vào video. File của bạn không rời khỏi máy tính." />
     <link rel="canonical" href="https://harfiyen.dev/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://harfiyen.dev/" />
     <meta property="og:site_name" content="Harfiyen" />
-    <meta property="og:locale" content="tr_TR" />
-    <meta property="og:title" content="Harfiyen: Videoyu tarayıcıda yazıya dök, çevir, seslendir" />
-    <meta property="og:description" content="Konuşmayı yazıya dök, çevir, yapay sesle seslendir, altyazıyı videoya yaz. Tarayıcıda ve iPhone'da; dosyan cihazından çıkmaz." />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content="Harfiyen: Chuyển video thành văn bản, dịch và lồng tiếng ngay trong trình duyệt" />
+    <meta property="og:description" content="Chuyển lời nói thành văn bản, dịch, lồng tiếng bằng giọng nhân tạo, ghi phụ đề vào video. Trong trình duyệt và trên iPhone; file của bạn không rời khỏi thiết bị." />
     <meta property="og:image" content="https://harfiyen.dev/site/screens/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -26,11 +26,11 @@
             "@type": "WebApplication",
             "name": "Harfiyen",
             "url": "https://harfiyen.dev/",
-            "description": "Türkçe ve İngilizce konuşmayı tarayıcıda yazıya döker, çevirir, yapay sesle seslendirir ve altyazıyı videonun içine yazar. Dosyan bilgisayarından çıkmaz.",
+            "description": "Chuyển lời nói tiếng Thổ Nhĩ Kỳ và tiếng Anh thành văn bản ngay trong trình duyệt, dịch, lồng tiếng bằng giọng nhân tạo và ghi phụ đề vào video. File của bạn không rời khỏi máy tính.",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Web",
             "browserRequirements": "WebGPU",
-            "inLanguage": "tr",
+            "inLanguage": ["vi", "en"],
             "image": "https://harfiyen.dev/icon-512.png",
             "isAccessibleForFree": true,
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
@@ -38,7 +38,7 @@
           },
           {
             "@type": "MobileApplication",
-            "name": "Harfiyen: Videoya Altyazı",
+            "name": "Harfiyen: Phụ đề cho video",
             "url": "https://apps.apple.com/app/id6832223953",
             "installUrl": "https://apps.apple.com/app/id6832223953",
             "applicationCategory": "MultimediaApplication",
@@ -63,7 +63,7 @@
         document.documentElement.dataset.theme = light ? "light" : "dark";
       } catch (e) {}
     </script>
-    <title>Harfiyen: Videoyu tarayıcıda yazıya dök, çevir, seslendir</title>
+    <title>Harfiyen: Chuyển video thành văn bản, dịch và lồng tiếng ngay trong trình duyệt</title>
   </head>
   <body>
     <!-- Shown until the app mounts (React replaces it), and read by crawlers that do not run JavaScript. -->
@@ -98,26 +98,26 @@
     </style>
     <div id="root">
       <main class="boot">
-        <h1>Harfiyen: videoyu tarayıcıda yazıya dök, çevir, seslendir</h1>
+        <h1>Harfiyen: chuyển video thành văn bản, dịch và lồng tiếng ngay trong trình duyệt</h1>
         <p>
-          Harfiyen, Türkçe ve 30 dilde daha konuşmayı yazıya döker, altyazıyı istediğin stilde videonun içine yazar, metni
-          çevirir ve yapay sesle seslendirir. Ücretsizdir, hesap gerekmez. Video ve ses bilgisayarından çıkmaz; modeller
-          tarayıcında çalışır.
+          Harfiyen chuyển lời nói tiếng Thổ Nhĩ Kỳ và 30 ngôn ngữ khác thành văn bản, ghi phụ đề vào video theo kiểu bạn chọn,
+          dịch văn bản và lồng tiếng bằng giọng nhân tạo. Miễn phí, không cần tài khoản. Video và âm thanh không rời khỏi máy tính; các model
+          chạy trong trình duyệt của bạn.
         </p>
         <ul>
-          <li>Videoya otomatik altyazı: on bir stil, dikey video (Reels, TikTok, Shorts) için kadraj, altyazılı MP4, SRT ve VTT.</li>
-          <li>Ses kaydını yazıya dökme: MP3, M4A, WAV ve videolardan zaman kodlu metin, canlı mikrofon.</li>
-          <li>Metinden kurgu, sessizlikleri ve "eee"leri kesme, kelime bip'leme, konuşmacı ayırma.</li>
-          <li>Çeviri ve Türkçe seslendirme.</li>
+          <li>Phụ đề tự động cho video: mười một kiểu, khung hình cho video dọc (Reels, TikTok, Shorts), MP4 có phụ đề, SRT và VTT.</li>
+          <li>Chuyển bản ghi âm thành văn bản: văn bản có mốc thời gian từ MP3, M4A, WAV và video, micro trực tiếp.</li>
+          <li>Dựng từ văn bản, cắt khoảng lặng và tiếng "ờ", bíp từ, tách người nói.</li>
+          <li>Dịch và lồng tiếng.</li>
         </ul>
         <nav>
-          <a href="/videoya-altyazi-ekleme/">Videoya altyazı ekleme</a>
-          <a href="/reels-tiktok-altyazi/">Reels ve TikTok altyazı</a>
-          <a href="/video-cevirme-seslendirme/">Video çevirme ve seslendirme</a>
-          <a href="/ses-kaydini-yaziya-dokme/">Ses kaydını yazıya dökme</a>
-          <a href="/ses-desifre/">Ses deşifresi</a>
-          <a href="/iphone/">iPhone uygulaması</a>
-          <a href="/mcp/">MCP sunucusu</a>
+          <a href="/videoya-altyazi-ekleme/">Thêm phụ đề vào video</a>
+          <a href="/reels-tiktok-altyazi/">Phụ đề Reels và TikTok</a>
+          <a href="/video-cevirme-seslendirme/">Dịch và lồng tiếng video</a>
+          <a href="/ses-kaydini-yaziya-dokme/">Chuyển bản ghi âm thành văn bản</a>
+          <a href="/ses-desifre/">Gỡ băng âm thanh</a>
+          <a href="/iphone/">Ứng dụng iPhone</a>
+          <a href="/mcp/">MCP server</a>
           <a href="/support/">Destek</a>
         </nav>
       </main>

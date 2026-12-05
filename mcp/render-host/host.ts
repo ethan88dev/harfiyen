@@ -106,7 +106,7 @@ async function rasteriseBlob(blob: Blob, raster: number, label: string): Promise
       resizeQuality: "high",
     });
   } catch {
-    throw new Error(`${label} resim olarak açılamadı.`);
+    throw new Error(`Không mở được ${label} dưới dạng ảnh.`);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -115,14 +115,14 @@ async function rasteriseBlob(blob: Blob, raster: number, label: string): Promise
 /** An image from the local server as an ImageBitmap, scaled the way storedImage.ts does (SVGs included). */
 async function rasterise(path: string, raster: number, label: string): Promise<ImageBitmap> {
   const response = await fetch(path);
-  if (!response.ok) throw new Error(`${label} okunamadı (${response.status}).`);
+  if (!response.ok) throw new Error(`Không đọc được ${label} (${response.status}).`);
   return rasteriseBlob(await response.blob(), raster, label);
 }
 
 /** A background photo or looping muted video from /__photo. */
 async function loadPhoto(path: string, raster: number): Promise<{ bitmap: ImageBitmap; video: Blob | null }> {
   const response = await fetch(path);
-  if (!response.ok) throw new Error(`Arka plan medyası okunamadı (${response.status}).`);
+  if (!response.ok) throw new Error(`Không đọc được media nền (${response.status}).`);
   const blob = await response.blob();
   if (blob.type.startsWith("video/")) {
     const url = URL.createObjectURL(blob);
@@ -148,14 +148,14 @@ async function loadPhoto(path: string, raster: number): Promise<{ bitmap: ImageB
       });
       return { bitmap, video: blob };
     } catch {
-      throw new Error("Arka plan videosu açılamadı.");
+      throw new Error("Không mở được video nền.");
     } finally {
       v.removeAttribute("src");
       v.load();
       URL.revokeObjectURL(url);
     }
   }
-  return { bitmap: await rasteriseBlob(blob, raster, "Fotoğraf"), video: null };
+  return { bitmap: await rasteriseBlob(blob, raster, "Ảnh"), video: null };
 }
 
 /** The dub's PCM (16-bit mono, 48 kHz, from the file's start) as the worker's DubMix: one clip that covers all of it. */
@@ -178,7 +178,7 @@ const SOURCE = "harfiyen-source";
  */
 async function sourceFile(): Promise<File> {
   const response = await fetch("/__source");
-  if (!response.ok || !response.body) throw new Error(`Kaynak video okunamadı (${response.status}).`);
+  if (!response.ok || !response.body) throw new Error(`Không đọc được video nguồn (${response.status}).`);
   const root = await navigator.storage.getDirectory();
   const handle = await root.getFileHandle(SOURCE, { create: true });
   await response.body.pipeTo(await handle.createWritable());
@@ -229,7 +229,7 @@ window.burn = async (job) => {
   worker.postMessage(msg, [...(logo ? [logo.image] : []), ...(photo ? [photo] : [])]);
   const result = await done.finally(() => worker.terminate());
   await navigator.storage.getDirectory().then((root) => root.removeEntry(SOURCE)).catch(() => {});
-  if (!result.file) throw new Error("Çıktı dosyası gelmedi.");
+  if (!result.file) throw new Error("Không nhận được file đầu ra.");
 
   // 4 MB at a time so a long video never sits in one message.
   const STEP = 4 * 1024 * 1024;

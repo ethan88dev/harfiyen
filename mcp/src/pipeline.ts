@@ -25,7 +25,7 @@ const MT_LIST = MT_LANGS.join(", ");
 
 export type Progress = (share: number, message?: string) => void;
 
-/** The app's three accuracy settings (Hızlı, Dengeli, En doğru) as Seda decoding. Whisper and Duyu ignore them. */
+/** The app's three accuracy settings (Nhanh, Cân bằng, Chính xác nhất) as Seda decoding. Whisper and Duyu ignore them. */
 export type Accuracy = "fast" | "balanced" | "best";
 export const METHODS: Record<Accuracy, DecodingMethod> = { fast: "greedy", balanced: "beam", best: "beam-lm" };
 
@@ -38,7 +38,7 @@ export interface TranscribeOptions {
   end?: number;
   punctuate: boolean;
   numbers: NumberMode;
-  /** "Özel kelimeler": the models are told to expect them, and the transcript is put right by them afterwards. */
+  /** "Từ riêng": the models are told to expect them, and the transcript is put right by them afterwards. */
   terms?: Term[];
 }
 
@@ -54,12 +54,12 @@ const optionsFor = (accuracy: Accuracy, lang: SpeechLang, terms: Term[] = []): D
 /** Words as the model wrote them; Seda's have no punctuation or capitals yet. */
 export async function recognize(o: TranscribeOptions, progress: Progress): Promise<{ words: Word[]; duration: number }> {
   const info = await probe(o.file);
-  if (!info.hasAudio) throw new Error("Bu dosyada ses kanalı yok.");
+  if (!info.hasAudio) throw new Error("File này không có kênh âm thanh.");
   const info_ = SPEECH_MODELS[o.model];
-  if (!info_.langs.includes(o.lang)) throw new Error(`${info_.name} ${LANG_NAMES[o.lang] ?? o.lang} bilmiyor; Whisper seçilmeli.`);
+  if (!info_.langs.includes(o.lang)) throw new Error(`${info_.name} không hỗ trợ ${LANG_NAMES[o.lang] ?? o.lang}; hãy chọn Whisper.`);
   const start = o.start ?? 0;
   const end = Math.min(o.end ?? info.duration, info.duration);
-  progress(0, `${info_.name} yükleniyor`);
+  progress(0, `đang nạp ${info_.name}`);
   const engine = await speechEngine(o.model);
   const rec = engine.createRecognizer(optionsFor(o.accuracy, o.lang, o.terms));
   const words: Word[] = [];
@@ -70,7 +70,7 @@ export async function recognize(o: TranscribeOptions, progress: Progress): Promi
     while (rec.isReady()) {
       await rec.decodeChunk();
       take();
-      progress(Math.min(1, rec.decodedSeconds / span), "yazıya dökülüyor");
+      progress(Math.min(1, rec.decodedSeconds / span), "đang chuyển thành văn bản");
     }
   }
   rec.inputFinished();
@@ -112,19 +112,19 @@ export async function transcribe(o: TranscribeOptions, progress: Progress) {
 export const defaultTarget = (from: string): MtLang => (from === "en" ? "tr" : "en");
 
 export async function translate(t: Transcript, progress: Progress, target?: MtLang): Promise<Translation> {
-  if (!t.words.length) throw new Error("Transkript boş.");
-  if (!isMtLang(t.lang)) throw new Error(`Çeviri ${LANG_NAMES[t.lang] ?? t.lang} için yok; dil ${MT_LIST} arasında olmalı.`);
+  if (!t.words.length) throw new Error("Transcript trống.");
+  if (!isMtLang(t.lang)) throw new Error(`Không có bản dịch cho ${LANG_NAMES[t.lang] ?? t.lang}; ngôn ngữ phải thuộc ${MT_LIST}.`);
   const to = target ?? defaultTarget(t.lang);
-  if (to === t.lang) throw new Error("Çeviri dili transkriptin diliyle aynı.");
+  if (to === t.lang) throw new Error("Ngôn ngữ dịch trùng với ngôn ngữ của transcript.");
   const route = mtRoute(t.lang, to);
-  progress(0, "çeviri modeli yükleniyor");
+  progress(0, "đang nạp model dịch");
   // One after the other: each model is loaded before the sentences start.
   const chain = [];
   for (const pair of route) chain.push(await translator(pair));
   const sentences = splitSentences(t.words);
   const texts: string[] = [];
   for (const [i, s] of sentences.entries()) {
-    progress(i / sentences.length, "çevriliyor");
+    progress(i / sentences.length, "đang dịch");
     let text = s.text;
     for (const mt of chain) text = await mt.translate(text);
     texts.push(text);
@@ -135,21 +135,21 @@ export async function translate(t: Transcript, progress: Progress, target?: MtLa
 
 /** Who speaks when: sets the transcript's speakers from the audio. */
 export async function tellSpeakers(t: Transcript, speakers: number | undefined, progress: Progress) {
-  if (!t.source) throw new Error("Konuşmacı ayırmak için transkriptin bir ses ya da video dosyası olmalı.");
+  if (!t.source) throw new Error("Để tách người nói, transcript cần có file âm thanh hoặc video.");
   const start = t.range?.start ?? 0;
   const end = t.range?.end ?? t.duration;
   const words = wordsIn(t.words, t.range ?? null);
-  progress(0, "model yükleniyor");
+  progress(0, "đang nạp model");
   const embedder = await speakerEmbedder("speakers");
   const audio = new Features();
   for await (const pcm of pcmChunks(t.source, start, end)) audio.push(pcm);
   audio.finish();
   const labels = await diarize(embedder, audio, start, words, {
     speakers,
-    onProgress: (done) => progress(done, "sesler karşılaştırılıyor"),
+    onProgress: (done) => progress(done, "đang so sánh giọng nói"),
     isCancelled: () => !!signal()?.aborted,
   });
-  if (!labels) throw new Error("İptal edildi.");
+  if (!labels) throw new Error("Đã hủy.");
   progress(1);
   return fromLabels(words, labels);
 }
@@ -171,7 +171,7 @@ export async function loudnessOf(file: string, end?: number): Promise<Float32Arr
 /** The stretches the jump cut would take out of the transcript's span, in file time. */
 /** `keep`: sound that must stay as well (the dub's lines). */
 export async function planCuts(t: Transcript, jc: Partial<JumpCut>, keep: { start: number; end: number }[] = []) {
-  if (!t.source) throw new Error("Boşluk kesmek için transkriptin bir ses ya da video dosyası olmalı.");
+  if (!t.source) throw new Error("Để cắt khoảng lặng, transcript cần có file âm thanh hoặc video.");
   const span = t.range ?? { start: 0, end: t.duration };
   const loudness = await loudnessOf(t.source, span.end);
   // A setting left out arrives as undefined, which would overwrite its default.

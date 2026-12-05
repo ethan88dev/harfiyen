@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="tr">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <title>Harfiyen MCP: Videoyu yapay zekaya anlatarak kurgula</title>
-    <meta name="description" content="Harfiyen'in yazıya döküm, metinden kurgu, bip'leme, çeviri, seslendirme ve altyazılı video motorları MCP sunucusu olarak. Claude Code, Codex ve diğer MCP istemcilerine tek komutla eklenir; ses ve video bilgisayarından çıkmaz." />
+    <title>Harfiyen MCP: Dựng video bằng cách mô tả cho AI</title>
+    <meta name="description" content="Các engine chuyển giọng nói thành văn bản, dựng từ văn bản, bíp từ, dịch, lồng tiếng và video có phụ đề của Harfiyen dưới dạng MCP server. Thêm vào Claude Code, Codex và các MCP client khác chỉ bằng một lệnh; âm thanh và video không rời khỏi máy tính của bạn." />
     <link rel="canonical" href="https://harfiyen.dev/mcp/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://harfiyen.dev/mcp/" />
-    <meta property="og:title" content="Harfiyen MCP: Videoyu yapay zekaya anlatarak kurgula" />
-    <meta property="og:description" content="Yazıya dök, ee'leri at, isimleri bip'le, çevir, seslendir, altyazıyı videoya yaz. Hepsi bilgisayarında." />
+    <meta property="og:title" content="Harfiyen MCP: Dựng video bằng cách mô tả cho AI" />
+    <meta property="og:description" content="Chuyển thành văn bản, bỏ tiếng ờ, bíp tên, dịch, lồng tiếng, ghi phụ đề vào video. Tất cả trên máy tính của bạn." />
     <meta property="og:image" content="https://harfiyen.dev/mcp/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://harfiyen.dev/mcp/og.jpg" />
@@ -110,65 +110,65 @@
         </a>
         <nav>
           <a href="https://github.com/ozcancelik/harfiyen/tree/main/mcp">GitHub</a>
-          <a href="/">Uygulama</a>
+          <a href="/">Ứng dụng</a>
         </nav>
       </div>
     </header>
 
     <main class="wrap">
-      <h1>Videoyu yapay zekaya anlatarak kurgula.</h1>
+      <h1>Dựng video bằng cách mô tả cho AI.</h1>
       <p class="lead">
-        Harfiyen'in yazıya döküm, kurgu, bip'leme, çeviri, seslendirme ve altyazı motorları MCP sunucusu olarak çalışır.
-        Ses ve video bilgisayarından çıkmaz.
+        Các engine chuyển giọng nói thành văn bản, dựng, bíp từ, dịch, lồng tiếng và phụ đề của Harfiyen chạy dưới dạng MCP server.
+        Âm thanh và video không rời khỏi máy tính của bạn.
       </p>
       <div class="cmd">
         <code class="c">claude mcp add harfiyen -- npx -y harfiyen-mcp</code>
-        <button class="copy" type="button">Kopyala</button>
+        <button class="copy" type="button">Sao chép</button>
       </div>
-      <p class="note">Claude Code için. Codex, Cursor ve Claude Desktop'ta da çalışır, <a href="#kurulum">Kurulum</a>'a bak.</p>
-      <video src="/mcp/terminal.mp4" poster="/mcp/terminal.jpg" autoplay muted loop playsinline preload="auto" aria-label="Claude Code'da Harfiyen MCP araçlarının çalışması"></video>
+      <p class="note">Dành cho Claude Code. Cũng chạy trên Codex, Cursor và Claude Desktop, xem <a href="#kurulum">Cài đặt</a>.</p>
+      <video src="/mcp/terminal.mp4" poster="/mcp/terminal.jpg" autoplay muted loop playsinline preload="auto" aria-label="Các tool Harfiyen MCP chạy trong Claude Code"></video>
 
       <section>
-        <h2>Bir cümle, bitmiş bir video</h2>
+        <h2>Một câu lệnh, một video hoàn chỉnh</h2>
         <blockquote>
-          klip.mp4'ün ilk 26 saniyesindeki ee'leri ve boşlukları at, isimleri bip'le, vurgu stilinde altyazılı video yap.
+          bỏ các tiếng ờ và khoảng lặng trong 26 giây đầu của klip.mp4, bíp các tên, tạo video có phụ đề kiểu nhấn (vurgu).
         </blockquote>
         <ol class="steps">
-          <li><code>transcribe</code>: 54 kelime, Türkçe</li>
-          <li><code>cut_words</code>: 2 kelime ve 6 boşluk kesildi</li>
-          <li><code>bleep_words</code>: 9 kelime bip'lendi</li>
-          <li><code>render_captions</code>: 1920x1080, 22,7 sn</li>
+          <li><code>transcribe</code>: 54 từ, tiếng Thổ Nhĩ Kỳ</li>
+          <li><code>cut_words</code>: đã cắt 2 từ và 6 khoảng lặng</li>
+          <li><code>bleep_words</code>: đã bíp 9 từ</li>
+          <li><code>render_captions</code>: 1920x1080, 22,7 giây</li>
         </ol>
-        <p class="caption">Hangi aracın hangi sırayla çağrılacağına yapay zeka karar verir.</p>
+        <p class="caption">AI tự quyết định gọi tool nào theo thứ tự nào.</p>
       </section>
 
       <section>
-        <h2>Neler yapar</h2>
+        <h2>Làm được gì</h2>
         <p>
-          Web uygulamasıyla aynı kod ve aynı modeller. Uygulamada kaydettiğin <code>.harfiyen</code> projesi MCP'de,
-          MCP'de yaptığın iş uygulamada açılır.
+          Cùng mã nguồn và cùng các model với ứng dụng web. Project <code>.harfiyen</code> bạn lưu trong ứng dụng mở được trong MCP,
+          và việc bạn làm trong MCP mở được trong ứng dụng.
         </p>
         <ul>
-          <li><b>Yazıya döküm:</b> kelime zamanlı ve noktalamalı. Türkçede Seda, Mihu ve Duyu; Whisper ile 31 dil.</li>
-          <li><b>Metinden kurgu:</b> kelimeyi silince videodan kesilir. Dolgu sesleri ve uzun duraklar da gider.</li>
-          <li><b>Bip'leme:</b> seçilen kelimenin sesi bip olur; altyazıda yıldız, buzlama ya da bant.</li>
-          <li><b>Altyazılı video:</b> dokuz stil, kinetik tipografi; 9:16, 4:5, 1:1 ve 16:9 kadraj.</li>
-          <li><b>Çeviri ve seslendirme:</b> Türkçe, İngilizce, Almanca, Fransızca, İspanyolca ve Rusça.</li>
-          <li><b>Konuşmacılar:</b> kimin ne zaman konuştuğu ayrılır, adlar altyazıya yazılır.</li>
+          <li><b>Chuyển thành văn bản:</b> có thời gian từng từ và dấu câu. Tiếng Thổ Nhĩ Kỳ có Seda, Mihu và Duyu; Whisper hỗ trợ 31 ngôn ngữ.</li>
+          <li><b>Dựng từ văn bản:</b> xóa từ là cắt khỏi video. Âm đệm và khoảng ngừng dài cũng được bỏ.</li>
+          <li><b>Bíp từ:</b> âm thanh của từ được chọn thành tiếng bíp; trong phụ đề là dấu sao, làm mờ hoặc dải che.</li>
+          <li><b>Video có phụ đề:</b> chín kiểu, kinetic typography; khung 9:16, 4:5, 1:1 và 16:9.</li>
+          <li><b>Dịch và lồng tiếng:</b> tiếng Thổ Nhĩ Kỳ, Anh, Đức, Pháp, Tây Ban Nha và Nga.</li>
+          <li><b>Người nói:</b> tách ai nói lúc nào, tên được ghi vào phụ đề.</li>
         </ul>
-        <p>Bütün araçlar ve ayarlar <a href="https://github.com/ozcancelik/harfiyen/tree/main/mcp">README</a>'de.</p>
+        <p>Toàn bộ tool và thiết lập có trong <a href="https://github.com/ozcancelik/harfiyen/tree/main/mcp">README</a>.</p>
       </section>
 
       <section id="kurulum">
-        <h2>Kurulum</h2>
+        <h2>Cài đặt</h2>
         <ul>
-          <li>Node 20 ya da üstü, PATH'te <code>ffmpeg</code> ve <code>ffprobe</code>.</li>
-          <li>Altyazılı video için Google Chrome; yoksa video ffmpeg ile yazılır.</li>
-          <li>Modeller ilk kullanımda, sen onaylayınca <code>~/.harfiyen-mcp</code> klasörüne bir kez iner.</li>
+          <li>Node 20 trở lên, <code>ffmpeg</code> và <code>ffprobe</code> trong PATH.</li>
+          <li>Google Chrome để tạo video có phụ đề; nếu không có, video được ghi bằng ffmpeg.</li>
+          <li>Lần dùng đầu, khi bạn đồng ý, các model được tải một lần vào thư mục <code>~/.harfiyen-mcp</code>.</li>
         </ul>
-        <p>Codex'e eklemek için:</p>
+        <p>Thêm vào Codex:</p>
         <pre>codex mcp add harfiyen -- npx -y harfiyen-mcp</pre>
-        <p>Claude Desktop, Cursor ve diğer MCP istemcilerinde yapılandırmaya şunu ekle:</p>
+        <p>Với Claude Desktop, Cursor và các MCP client khác, thêm vào cấu hình:</p>
         <pre>{
   "mcpServers": {
     "harfiyen": { "command": "npx", "args": ["-y", "harfiyen-mcp"] }
@@ -179,11 +179,11 @@
 
     <footer>
       <div class="wrap">
-        <span class="fnote">Harfiyen, açık kaynak (MIT)</span>
-        <a href="/">Uygulama</a>
+        <span class="fnote">Harfiyen, mã nguồn mở (MIT)</span>
+        <a href="/">Ứng dụng</a>
         <a href="/mcp/">MCP</a>
-        <a href="/support/">Destek</a>
-        <a href="/privacy/">Gizlilik</a>
+        <a href="/support/">Hỗ trợ</a>
+        <a href="/privacy/">Quyền riêng tư</a>
         <a href="https://github.com/ozcancelik/harfiyen">GitHub</a>
       </div>
     </footer>
@@ -193,9 +193,9 @@
         btn.addEventListener("click", function () {
           var text = btn.parentElement.querySelector(".c").textContent;
           var done = function () {
-            btn.textContent = "Kopyalandı";
+            btn.textContent = "Đã sao chép";
             setTimeout(function () {
-              btn.textContent = "Kopyala";
+              btn.textContent = "Sao chép";
             }, 1600);
           };
           if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});

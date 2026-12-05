@@ -33,11 +33,11 @@ const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 async function manifest(unit: Unit): Promise<Record<string, number>> {
   const url = `${base()}/${unit.dir}/${unit.probe}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch((e) => {
-    throw new Error(`Model sunucusuna ulaşılamadı (${url}): ${reason(e)}. İnternet bağlantısını kontrol et.`);
+    throw new Error(`Không kết nối được model server (${url}): ${reason(e)}. Hãy kiểm tra kết nối internet.`);
   });
-  if (!res.ok) throw new Error(`${unit.name} model sunucusunda bulunamadı (${res.status}): ${url}`);
+  if (!res.ok) throw new Error(`Không tìm thấy ${unit.name} trên model server (${res.status}): ${url}`);
   const files = ((await res.json()) as { files?: Record<string, number> }).files;
-  if (!files) throw new Error(`${unit.name} için dosya listesi okunamadı.`);
+  if (!files) throw new Error(`Không đọc được danh sách file của ${unit.name}.`);
   return files;
 }
 
@@ -103,7 +103,7 @@ export async function download(p: Plan, progress: Progress): Promise<void> {
   const need = p.bytes * 1.1;
   const free = freeBytes(p.root);
   if (free < need) {
-    throw new Error(`Diskte yer yok: ${Math.ceil(need / 1e6)} MB gerekiyor, ${Math.floor(free / 1e6)} MB boş (${p.root}).`);
+    throw new Error(`Không đủ dung lượng đĩa: cần ${Math.ceil(need / 1e6)} MB, còn trống ${Math.floor(free / 1e6)} MB (${p.root}).`);
   }
   let done = 0;
   for (const item of p.items) {
@@ -120,10 +120,10 @@ export async function download(p: Plan, progress: Progress): Promise<void> {
         break;
       } catch (e) {
         if (signal()?.aborted) throw new Error(CANCELLED);
-        if (++tries >= 3) throw new Error(`İndirme yarıda kaldı: ${reason(e)}. Aynı komut tekrar çalıştırılırsa kaldığı yerden devam eder.`);
+        if (++tries >= 3) throw new Error(`Tải bị gián đoạn: ${reason(e)}. Chạy lại cùng lệnh sẽ tiếp tục từ chỗ dừng.`);
       }
     }
     if (item.size < 0) done = before;
-    if (!existsSync(item.path)) throw new Error(`${item.path} yazılamadı.`);
+    if (!existsSync(item.path)) throw new Error(`Không ghi được ${item.path}.`);
   }
 }

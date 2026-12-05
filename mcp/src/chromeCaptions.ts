@@ -72,10 +72,10 @@ function readPhotoOrVideo(file: string): ImageInput {
   const imgType = IMAGE_TYPES[ext];
   const vidType = VIDEO_TYPES[ext];
   const type = imgType ?? vidType;
-  if (!type) throw new Error("Arka plan medyası fotoğraf (JPEG, PNG, WebP, SVG) ya da video (MP4, WebM, MOV) olmalı.");
+  if (!type) throw new Error("Media nền phải là ảnh (JPEG, PNG, WebP, SVG) hoặc video (MP4, WebM, MOV).");
   const bytes = readFileSync(file);
-  if (vidType && bytes.length > 250 * 1024 * 1024) throw new Error("Video çok büyük (250 MB üstü).");
-  if (imgType && bytes.length > 25 * 1024 * 1024) throw new Error("Fotoğraf çok büyük (25 MB üstü).");
+  if (vidType && bytes.length > 250 * 1024 * 1024) throw new Error("Video quá lớn (trên 250 MB).");
+  if (imgType && bytes.length > 25 * 1024 * 1024) throw new Error("Ảnh quá lớn (trên 25 MB).");
   return { bytes, type };
 }
 
@@ -122,13 +122,13 @@ export async function renderChrome(
   c: ChromeStyle,
   progress: Progress,
 ): Promise<{ output: string; seconds: number; cuts: number; size: string; dubbed: boolean; notes: string[]; gpu: string }> {
-  if (!t.source) throw new Error("Video için transkriptin bir ses ya da video dosyası olmalı.");
+  if (!t.source) throw new Error("Để tạo video, transcript cần có file âm thanh hoặc video.");
   const info = await probe(t.source);
-  if (!info.hasAudio) throw new Error("Bu dosyada ses kanalı yok.");
+  if (!info.hasAudio) throw new Error("File này không có kênh âm thanh.");
   const span = t.range ?? { start: 0, end: t.duration };
   let words: Word[] = t.words;
   if (o.language === "translation") {
-    if (!t.translation) throw new Error("Bu transkriptin çevirisi yok; önce translate çalıştırılmalı.");
+    if (!t.translation) throw new Error("Transcript này chưa có bản dịch; hãy chạy translate trước.");
     words = t.translation.words;
   }
   words = labelWords(words, t.speakers);
@@ -138,13 +138,13 @@ export async function renderChrome(
   const dub = heard.dub;
   words = heard.words;
 
-  progress(0, "kesimler aranıyor");
+  progress(0, "đang tìm chỗ cắt");
   // What the dub says is not cut out, as in the app.
   const keep = dub ? dub.clips.map((x) => ({ start: x.start, end: x.start + x.seconds })) : [];
   const hasManualCuts = t.words.some((w) => w.cut === true || w.cutGap === true);
   const cuts = o.jumpCut ? await planCuts(t, o.jumpCut, keep) : hasManualCuts ? await planCuts(t, { on: false }, keep) : [];
   const parts = keptParts(span, cuts);
-  if (!parts.length) throw new Error("Kesimlerden sonra videoda bir şey kalmıyor.");
+  if (!parts.length) throw new Error("Sau khi cắt, video không còn gì.");
 
   // A sound file, or a video used for its sound, is drawn as an audio project is: on the aura, the photo or the kinetic stage.
   const wantNoPicture =
@@ -171,7 +171,7 @@ export async function renderChrome(
   const jobKinetic = kinetic ? { ...kinetic, ...(wantAuraBackdrop && { backdrop: "aura" as const }) } : undefined;
   // The aura and the kinetic stage move with the voice; "Sesle vurgula" needs the loudness (not with captions timed to a voice).
   const loud = !o.hidden && !!(patch.voiceEmphasis ?? (c.settings as { voiceEmphasis?: boolean } | undefined)?.voiceEmphasis) && !heard.followed;
-  if (heard.followed && o.emphasis) notes.push("Sesle vurgula seslendirmeye hizalı altyazıda kullanılmadı: kelimelerin zamanı sesten gelmiyor.");
+  if (heard.followed && o.emphasis) notes.push("Nhấn theo giọng không được dùng cho phụ đề căn theo lồng tiếng: thời gian của các từ không đến từ âm thanh.");
   const wantBands = kineticOn || (noPicture && !c.photo);
 
   const inputs: Inputs = { source: t.source };
@@ -179,8 +179,8 @@ export async function renderChrome(
     inputs.logo = readImage(
       c.logo.file,
       10 * 1024 * 1024,
-      "Logo dosyası çok büyük (10 MB üstü).",
-      "Logo resmi PNG, SVG, WebP ya da JPEG olmalı.",
+      "File logo quá lớn (trên 10 MB).",
+      "Ảnh logo phải là PNG, SVG, WebP hoặc JPEG.",
     );
   }
   if (c.photo) {
@@ -243,7 +243,7 @@ export async function renderChrome(
     const talks = match ? null : talkByMouth(o.faces, t.words);
     follow = followPath(o.faces, frame.slice, match ? sp : null, match?.face ?? null, talks);
   } else if (o.follow) {
-    notes.push("Konuşmacıyı takip eden kadraj için yüzler ve kırpma gerekir; kadraj sabit kaldı.");
+    notes.push("Khung hình theo người nói cần khuôn mặt và khung cắt; khung hình giữ cố định.");
   }
   const faceBoxes = o.faces ? facesOnFrame(o.faces, follow ? (x: number) => placementAt(follow!, x) : frame.placement) : null;
 
@@ -254,11 +254,11 @@ export async function renderChrome(
   } catch (e) {
     // No hardware encoder for this size or codec: the browser's own choice, which may be the processor's.
     if (!/encod|codec|hardware/i.test(e instanceof Error ? e.message : String(e))) throw e;
-    notes.push("Donanım kodlayıcı kullanılamadı; tarayıcının kendi seçimiyle yazıldı (daha yavaş olabilir).");
+    notes.push("Không dùng được bộ mã hóa phần cứng; đã ghi theo lựa chọn của trình duyệt (có thể chậm hơn).");
     result = await renderInChrome(job(null), inputs, o.output, writing);
   }
   progress(1);
-  if (result.fontMissing) notes.push(`Yazı tipinde şu Türkçe harfler yok: ${result.fontMissing}; bunlar yedek yazı tipiyle çizildi.`);
+  if (result.fontMissing) notes.push(`Font thiếu các chữ cái tiếng Thổ Nhĩ Kỳ sau: ${result.fontMissing}; chúng được vẽ bằng font dự phòng.`);
   const size = frame.out;
   return { output: o.output, seconds: keptLength(parts), cuts: cuts.length, size: `${size.width}x${size.height}`, dubbed: !!dub, notes, gpu: result.gpu };
 }

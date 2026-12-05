@@ -1,53 +1,52 @@
-# Yayına alma
+# Triển khai
 
-Canlı sürüm [harfiyen.dev](https://harfiyen.dev) adresinde Cloudflare Pages'te çalışır; modeller
-`cdn.harfiyen.dev` alt alan adına bağlı bir R2 bucket'ından gelir. Aşağıdaki adımlar kendi kopyanı yayınlamak
-içindir; `YOUR-DOMAIN` gibi yer tutucuları kendi adreslerinle değiştir.
+Bản chạy thật nằm ở [harfiyen.dev](https://harfiyen.dev) trên Cloudflare Pages; các model được lấy từ một R2 bucket gắn với
+subdomain `cdn.harfiyen.dev`. Các bước dưới đây dùng để triển khai bản sao của riêng bạn; hãy thay các placeholder như
+`YOUR-DOMAIN` bằng địa chỉ của bạn.
 
-## Statik sunucu
+## Server tĩnh
 
-`npm run build` sonrası `dist/` herhangi bir statik sunucudan yayınlanabilir; model dosyaları `dist/models/`
-altında uygulamayla birlikte gider. Sunucunun şu iki başlığı göndermesi gerekir (geliştirme sunucusu zaten
-gönderiyor):
+Sau `npm run build`, thư mục `dist/` có thể được phục vụ từ bất kỳ server tĩnh nào; các file model đi cùng ứng dụng trong
+`dist/models/`. Server cần gửi hai header sau (dev server đã gửi sẵn):
 
 ```http
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-## Cloudflare Pages ve R2
+## Cloudflare Pages và R2
 
-Pages'te build komutu `npm run build`, çıktı klasörü `dist` olmalıdır. `public/_headers` gerekli başlıkları
-derlemeye ekler. Kendi alan adını Pages projesinin **Custom domains** bölümünden bağlayabilirsin.
+Trên Pages, lệnh build phải là `npm run build`, thư mục đầu ra là `dist`. `public/_headers` thêm các header cần thiết
+vào bản build. Có thể gắn tên miền riêng ở mục **Custom domains** của project Pages.
 
-Pages'in dosya boyutu sınırı nedeniyle modeller ve büyük ONNX Runtime WASM dosyası R2'de barındırılır.
-Bucket'a **Settings → Custom Domains** bölümünden bir alt alan adı bağla (ör. `cdn.YOUR-DOMAIN`); `r2.dev`
-adresi hız sınırlıdır ve üretim için önerilmez. Build ortamına şu değişkenleri ekle:
+Do giới hạn kích thước file của Pages, các model và file WASM lớn của ONNX Runtime được lưu trên R2.
+Gắn một subdomain cho bucket ở mục **Settings → Custom Domains** (ví dụ `cdn.YOUR-DOMAIN`); địa chỉ `r2.dev`
+bị giới hạn tốc độ và không nên dùng cho production. Thêm các biến sau vào môi trường build:
 
 ```text
 VITE_MODELS_BASE_URL=https://cdn.YOUR-DOMAIN/models
 VITE_ORT_WASM_URL=https://cdn.YOUR-DOMAIN/runtime/ort-wasm-simd-threaded.asyncify.wasm
 ```
 
-Değişkenler build sırasında koda gömülür; değiştirdikten sonra yeni bir build gerekir.
-`VITE_ORT_WASM_URL` tanımlandığında büyük WASM dosyası Pages çıktısına eklenmez. Değişkenler tanımlanmazsa
-yerel dosyalar kullanılır.
+Các biến được nhúng vào mã khi build; sau khi thay đổi cần build lại.
+Khi đặt `VITE_ORT_WASM_URL`, file WASM lớn không được đưa vào đầu ra của Pages. Nếu không đặt các biến,
+file cục bộ sẽ được dùng.
 
-### Dosyaları R2'ye yükleme
+### Tải file lên R2
 
-R2'ye `public/models/` içeriğini `models/` altında, kullanılan ONNX Runtime sürümüne ait
-`node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm` dosyasını `runtime/` altında yükle.
-Bunu `npm run upload-models` yapar (`boto3` gerekir): yalnızca uygulamanın indirdiği dosyaları gönderir,
-büyük dosyaları parça parça yükler, bucket'ta aynısı olanları atlar. `--dry-run` neyin gideceğini gösterir.
-R2 bilgilerini `.env.local` dosyasına yaz (`.env.example`'daki `R2_*` değişkenleri; dosya git'e girmez).
+Tải nội dung `public/models/` lên R2 vào `models/`, và file
+`node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm` của phiên bản ONNX Runtime đang dùng vào `runtime/`.
+Việc này do `npm run upload-models` thực hiện (cần `boto3`): chỉ gửi các file mà ứng dụng tải về,
+tải file lớn theo từng phần, bỏ qua các file đã có giống hệt trong bucket. `--dry-run` cho biết những gì sẽ được gửi.
+Ghi thông tin R2 vào file `.env.local` (các biến `R2_*` trong `.env.example`; file này không vào git).
 
-GitHub'dan build alırken modeller zaten repo dışında kalır; yerel `dist/` klasörünü elle yayınlıyorsan
-içindeki `models/` klasörünü Pages'e yükleme.
+Khi build từ GitHub, các model vốn đã nằm ngoài repo; nếu bạn tự triển khai thư mục `dist/` cục bộ thì
+đừng tải thư mục `models/` bên trong lên Pages.
 
 ### CORS
 
-Model alt alan adı uygulamadan farklı bir origin sayılır ve COEP ayarı bu dosyaları yalnızca CORS
-başlıklarıyla kabul eder. Bucket'ın **CORS Policy** ayarı:
+Subdomain của model được tính là một origin khác với ứng dụng, và thiết lập COEP chỉ chấp nhận các file này khi có header
+CORS. Thiết lập **CORS Policy** của bucket:
 
 ```json
 [
@@ -60,4 +59,4 @@ başlıklarıyla kabul eder. Bucket'ın **CORS Policy** ayarı:
 ]
 ```
 
-Siteyi `*.pages.dev` adresinden de açacaksan o adresi de listeye ekle.
+Nếu bạn cũng mở trang từ địa chỉ `*.pages.dev`, hãy thêm địa chỉ đó vào danh sách.

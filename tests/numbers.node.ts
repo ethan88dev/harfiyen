@@ -21,21 +21,21 @@ function check(group: string, input: string, expected: string, min = 10) {
 }
 
 // Plain numbers.
-check("sayı", "Cumhuriyet bin dokuz yüz yirmi üç yılında kuruldu.", "Cumhuriyet 1923 yılında kuruldu.");
-check("sayı", "On beş kişi geldi.", "15 kişi geldi.");
-check("sayı", "Toplam yüz yirmi kitap var.", "Toplam 120 kitap var.");
-check("sayı", "İki yüz bin kişi izledi.", "200.000 kişi izledi.");
-check("sayı", "Nüfusu beş milyon altı yüz otuz dokuz bin yetmiş altı.", "Nüfusu 5.639.076.");
-check("sayı", "Bin beş yüz asker vardı.", "1500 asker vardı.");
-check("sayı", "Üç bin kişi geldi.", "3000 kişi geldi.");
-check("sayı", "On beş bin kişi.", "15.000 kişi.");
-check("sayı", "Bir milyon kişi.", "1 milyon kişi.");
-check("sayı", "On beş milyonun üzerinde albüm.", "15 milyonun üzerinde albüm.");
-check("sayı", "Bir milyon yedi yüz on yedi bin dokuz yüz kırk iki turist.", "1.717.942 turist.");
-check("sayı", "Bin bir gece masalları.", "1001 gece masalları.");
+check("number", "Cumhuriyet bin dokuz yüz yirmi üç yılında kuruldu.", "Cumhuriyet 1923 yılında kuruldu.");
+check("number", "On beş kişi geldi.", "15 kişi geldi.");
+check("number", "Toplam yüz yirmi kitap var.", "Toplam 120 kitap var.");
+check("number", "İki yüz bin kişi izledi.", "200.000 kişi izledi.");
+check("number", "Nüfusu beş milyon altı yüz otuz dokuz bin yetmiş altı.", "Nüfusu 5.639.076.");
+check("number", "Bin beş yüz asker vardı.", "1500 asker vardı.");
+check("number", "Üç bin kişi geldi.", "3000 kişi geldi.");
+check("number", "On beş bin kişi.", "15.000 kişi.");
+check("number", "Bir milyon kişi.", "1 milyon kişi.");
+check("number", "On beş milyonun üzerinde albüm.", "15 milyonun üzerinde albüm.");
+check("number", "Bir milyon yedi yüz on yedi bin dokuz yüz kırk iki turist.", "1.717.942 turist.");
+check("number", "Bin bir gece masalları.", "1001 gece masalları.");
 // Already in digits (Whisper): the scale word alone stays.
-check("sayı", "20 milyon kişi, 3 milyar dolar.", "20 milyon kişi, 3 milyar dolar.", 1);
-check("sayı", "Milyonların önünde.", "Milyonların önünde.", 1);
+check("number", "20 milyon kişi, 3 milyar dolar.", "20 milyon kişi, 3 milyar dolar.", 1);
+check("number", "Milyonların önünde.", "Milyonların önünde.", 1);
 
 // Suffixes, with an apostrophe.
 check("ek", "Bin dokuz yüz yirmi üçte kuruldu.", "1923'te kuruldu.");
@@ -47,48 +47,48 @@ check("ek", "Seksenli yıllarda.", "80'li yıllarda.");
 check("ek", "Kırkından sonra evlendi.", "40'ından sonra evlendi.");
 
 // Ordinals.
-check("sıra", "Yirminci yüzyılda büyüdü.", "20. yüzyılda büyüdü.");
-check("sıra", "On dördüncü sırada.", "14. sırada.");
-check("sıra", "Yüzüncü yıl kutlandı.", "100. yıl kutlandı.");
-check("sıra", "Takım ikinci oldu.", "Takım ikinci oldu.");
-check("sıra", "Takım ikinci oldu.", "Takım 2. oldu.", 1);
-check("sıra", "Sonunda yirminci.", "Sonunda 20.");
+check("ordinal", "Yirminci yüzyılda büyüdü.", "20. yüzyılda büyüdü.");
+check("ordinal", "On dördüncü sırada.", "14. sırada.");
+check("ordinal", "Yüzüncü yıl kutlandı.", "100. yıl kutlandı.");
+check("ordinal", "Takım ikinci oldu.", "Takım ikinci oldu.");
+check("ordinal", "Takım ikinci oldu.", "Takım 2. oldu.", 1);
+check("ordinal", "Sonunda yirminci.", "Sonunda 20.");
 
 // Small numbers stay as words by default.
-check("küçük sayı", "Üç kişi geldi.", "Üç kişi geldi.");
-check("küçük sayı", "Üç kişi geldi.", "3 kişi geldi.", 1);
-check("küçük sayı", "Saat dokuzda başladı.", "Saat 9'da başladı.", 1);
+check("small number", "Üç kişi geldi.", "Üç kişi geldi.");
+check("small number", "Üç kişi geldi.", "3 kişi geldi.", 1);
+check("small number", "Saat dokuzda başladı.", "Saat 9'da başladı.", 1);
 
 // Words that are also ordinary words.
-check("belirsiz", "Bir gün yine geldi.", "Bir gün yine geldi.", 1);
-check("belirsiz", "Masanın altı tozluydu.", "Masanın altı tozluydu.", 1);
-check("belirsiz", "O yedi ve gitti.", "O yedi ve gitti.", 1);
-check("belirsiz", "Arabaya bin hemen.", "Arabaya bin hemen.");
-check("belirsiz", "Yüz yüze görüştük.", "Yüz yüze görüştük.");
-check("belirsiz", "Bir yüz ifadesi.", "Bir yüz ifadesi.");
-check("belirsiz", "Onu gördüm, ona söyledim, onun evi.", "Onu gördüm, ona söyledim, onun evi.");
-check("belirsiz", "Onlar geldi.", "Onlar geldi.");
-check("belirsiz", "Binlerce kişi, yüzlerce araba.", "Binlerce kişi, yüzlerce araba.");
-check("belirsiz", "Yüzde on arttı.", "Yüzde 10 arttı.");
-check("belirsiz", "Bu bir birlik.", "Bu bir birlik.", 1);
-check("belirsiz", "Altı yüz kişi.", "600 kişi.");
+check("ambiguous", "Bir gün yine geldi.", "Bir gün yine geldi.", 1);
+check("ambiguous", "Masanın altı tozluydu.", "Masanın altı tozluydu.", 1);
+check("ambiguous", "O yedi ve gitti.", "O yedi ve gitti.", 1);
+check("ambiguous", "Arabaya bin hemen.", "Arabaya bin hemen.");
+check("ambiguous", "Yüz yüze görüştük.", "Yüz yüze görüştük.");
+check("ambiguous", "Bir yüz ifadesi.", "Bir yüz ifadesi.");
+check("ambiguous", "Onu gördüm, ona söyledim, onun evi.", "Onu gördüm, ona söyledim, onun evi.");
+check("ambiguous", "Onlar geldi.", "Onlar geldi.");
+check("ambiguous", "Binlerce kişi, yüzlerce araba.", "Binlerce kişi, yüzlerce araba.");
+check("ambiguous", "Yüzde on arttı.", "Yüzde 10 arttı.");
+check("ambiguous", "Bu bir birlik.", "Bu bir birlik.", 1);
+check("ambiguous", "Altı yüz kişi.", "600 kişi.");
 
 // Ranges and punctuation keep numbers apart.
-check("aralık", "Beş altı kişi geldi.", "5 altı kişi geldi.", 1);
-check("aralık", "On beş, yirmi dakika.", "15, 20 dakika.");
-check("aralık", "İki bin üç ile iki bin beş arasında.", "2003 ile 2005 arasında.");
+check("range", "Beş altı kişi geldi.", "5 altı kişi geldi.", 1);
+check("range", "On beş, yirmi dakika.", "15, 20 dakika.");
+check("range", "İki bin üç ile iki bin beş arasında.", "2003 ile 2005 arasında.");
 
 // Dates: the day in digits whatever the threshold, the month capitalised (TDK).
-check("tarih", "Yirmi üç nisan bin dokuz yüz yirmide açıldı.", "23 Nisan 1920'de açıldı.");
-check("tarih", "Üç mart günü geldi.", "3 Mart günü geldi.");
-check("tarih", "Dokuz eylülde kurtuldu.", "9 Eylül'de kurtuldu.");
-check("tarih", "Bir mayıs kutlandı.", "1 Mayıs kutlandı.");
-check("tarih", "On beş temmuz, iki bin on altı.", "15 Temmuz, 2016.");
-check("tarih", "Bir aralık sessiz kaldı.", "Bir aralık sessiz kaldı.");
-check("tarih", "Bir aralık iki bin yirmi.", "1 Aralık 2020.");
-check("tarih", "Otuz iki ocak yaktılar.", "32 ocak yaktılar.");
-check("tarih", "Nisanda gelecek.", "Nisanda gelecek.");
-check("tarih", "23 nisanda açıldı.", "23 Nisan'da açıldı.");
+check("date", "Yirmi üç nisan bin dokuz yüz yirmide açıldı.", "23 Nisan 1920'de açıldı.");
+check("date", "Üç mart günü geldi.", "3 Mart günü geldi.");
+check("date", "Dokuz eylülde kurtuldu.", "9 Eylül'de kurtuldu.");
+check("date", "Bir mayıs kutlandı.", "1 Mayıs kutlandı.");
+check("date", "On beş temmuz, iki bin on altı.", "15 Temmuz, 2016.");
+check("date", "Bir aralık sessiz kaldı.", "Bir aralık sessiz kaldı.");
+check("date", "Bir aralık iki bin yirmi.", "1 Aralık 2020.");
+check("date", "Otuz iki ocak yaktılar.", "32 ocak yaktılar.");
+check("date", "Nisanda gelecek.", "Nisanda gelecek.");
+check("date", "23 nisanda açıldı.", "23 Nisan'da açıldı.");
 
 // Times after "saat".
 check("saat", "Saat on beş otuzda başlar.", "Saat 15.30'da başlar.");
@@ -126,7 +126,7 @@ for (const [mode, expected] of [
   ["keep", "Salona on beş kişi geldi, üç kişi kaldı."],
 ] as const) {
   const ok = modes(mode) === expected;
-  console.log(`${ok ? "PASS" : "FAIL"}  yazım ${mode}: ${expected}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  writing ${mode}: ${expected}`);
   if (!ok) {
     console.log(`        got: ${modes(mode)}`);
     failed++;
@@ -136,7 +136,7 @@ const whisper = writeNumbers(["Salona", "15", "kişi", "geldi,", "3", "kişi", "
   .map((x) => x.text)
   .join(" ");
 const whisperOk = whisper === "Salona 15 kişi geldi, üç kişi kaldı.";
-console.log(`${whisperOk ? "PASS" : "FAIL"}  Whisper metni kurala göre: ${whisper}`);
+console.log(`${whisperOk ? "PASS" : "FAIL"}  Whisper text by the rule: ${whisper}`);
 if (!whisperOk) failed++;
 
 // spellNumber / ordinalWord, used to build the evaluation text.
@@ -163,11 +163,11 @@ for (const [words, ord] of [["yirmi", "yirminci"], ["dört", "dördüncü"], ["o
 const w = (text: string, start: number, cue?: true) => ({ text, start, end: start + 0.5, ...(cue ? { cue } : {}) });
 const merged = writeNumbers([w("Bin", 0), w("dokuz", 1), w("yüz", 2), w("yirmi", 3), w("üçte", 4), w("kuruldu.", 5)], "rule");
 const timingOk = merged.length === 2 && merged[0].text === "1923'te" && merged[0].start === 0 && merged[0].end === 4.5 && merged[1].start === 5;
-console.log(`${timingOk ? "PASS" : "FAIL"}  zamanlama: 1923'te 0-4.5 sn`);
+console.log(`${timingOk ? "PASS" : "FAIL"}  timing: 1923'te 0-4.5 s`);
 if (!timingOk) failed++;
 const lines = writeNumbers([w("on", 0, true), w("beş", 1, true), w("kişi", 2)], "rule");
 const cueOk = lines.map((x) => x.text).join(" ") === "10 beş kişi";
-console.log(`${cueOk ? "PASS" : "FAIL"}  altyazı satırları birleşmez`);
+console.log(`${cueOk ? "PASS" : "FAIL"}  caption lines do not merge`);
 if (!cueOk) failed++;
 
 console.log(failed ? `\n${failed} failed` : "\nall passed");

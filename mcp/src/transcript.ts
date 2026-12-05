@@ -52,7 +52,7 @@ export function load(id: string): Transcript {
   try {
     return JSON.parse(readFileSync(path(id), "utf8"));
   } catch {
-    throw new Error(`"${id}" kimlikli transkript yok. list_transcripts ile mevcut olanlara bakılabilir.`);
+    throw new Error(`Không có transcript có ID "${id}". Xem các transcript hiện có bằng list_transcripts.`);
   }
 }
 
@@ -111,7 +111,7 @@ export const history = (id: string) => readStack(id).map((s) => ({ label: s.labe
 /** Takes back the last `steps` edits; returns their labels, latest first. */
 export function undo(id: string, steps = 1): string[] {
   const stack = readStack(id);
-  if (!stack.length) throw new Error("Geri alınacak bir düzenleme yok.");
+  if (!stack.length) throw new Error("Không có chỉnh sửa nào để hoàn tác.");
   const taken = stack.splice(Math.max(0, stack.length - steps));
   const t = load(id);
   const back = taken[0];

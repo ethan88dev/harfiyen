@@ -38,15 +38,15 @@ export interface Voice {
 }
 
 export const VOICE_INFO: Record<VoiceModel, { dir: string; name: string; langs: VoiceLang[]; note: string }> = {
-  ema: { dir: "ema-lightning", name: "EMA Lightning", langs: ["tr"], note: "Türkçe, varsayılan ses" },
-  mini: { dir: "antalia-mini", name: "Antalia Mini", langs: ["tr"], note: "Türkçe, küçük model" },
-  ahenk: { dir: "ahenk-cep", name: "Ahenk Cep", langs: ["tr"], note: "Türkçe; rakamları, tarihleri ve kısaltmaları en iyi okuyan, biraz yavaş" },
-  supertonic: { dir: "supertonic-3", name: "Supertonic 3", langs: ["tr", "en", "de", "fr", "es", "ru"], note: "Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Rusça; 10 ses (M1–M5, F1–F5)" },
+  ema: { dir: "ema-lightning", name: "EMA Lightning", langs: ["tr"], note: "Tiếng Thổ Nhĩ Kỳ, giọng mặc định" },
+  mini: { dir: "antalia-mini", name: "Antalia Mini", langs: ["tr"], note: "Tiếng Thổ Nhĩ Kỳ, model nhỏ" },
+  ahenk: { dir: "ahenk-cep", name: "Ahenk Cep", langs: ["tr"], note: "Tiếng Thổ Nhĩ Kỳ; đọc chữ số, ngày tháng và chữ viết tắt tốt nhất, hơi chậm" },
+  supertonic: { dir: "supertonic-3", name: "Supertonic 3", langs: ["tr", "en", "de", "fr", "es", "ru"], note: "Tiếng Thổ Nhĩ Kỳ, Anh, Đức, Pháp, Tây Ban Nha, Nga; 10 giọng (M1–M5, F1–F5)" },
   chatterbox: {
     dir: "chatterbox-v2",
     name: "Chatterbox",
     langs: ["tr", "en", "de", "fr", "es", "ru"],
-    note: "Başka dile çeviride her konuşmacıyı kendi sesiyle okur (style: own); ayrıca hazır erkek ve kadın ses (male, female). 866 MB; işlemcide gerçek zamanın yaklaşık 2 katı sürer",
+    note: "Khi dịch sang ngôn ngữ khác, đọc mỗi người nói bằng giọng của chính họ (style: own); ngoài ra có giọng nam và nữ có sẵn (male, female). 866 MB; trên CPU mất khoảng gấp 2 thời gian thực",
   },
 };
 

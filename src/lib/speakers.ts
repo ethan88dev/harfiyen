@@ -17,8 +17,8 @@ export interface Speakers {
   voices?: (Voice | null)[];
 }
 
-let speakerName = (n: number) => `Konuşmacı ${n}`;
-/** The page names speakers in the interface language (main.tsx); the MCP server keeps the Turkish default. */
+let speakerName = (n: number) => `Người nói ${n}`;
+/** The page names speakers in the interface language (main.tsx); the MCP server keeps the Vietnamese default. */
 export const setSpeakerName = (name: (n: number) => string) => (speakerName = name);
 export const defaultName = (i: number) => speakerName(i + 1);
 

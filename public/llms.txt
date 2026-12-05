@@ -1,6 +1,6 @@
 # Harfiyen
 
-> Browser-based speech-to-text, translation, synthetic-voice dubbing and styled video captions, built first for Turkish. Audio and video are processed locally with WebGPU and never leave the user's computer. Open source (MIT). The interface is in Turkish.
+> Browser-based speech-to-text, translation, synthetic-voice dubbing and styled video captions, built first for Turkish. Audio and video are processed locally with WebGPU and never leave the user's computer. Open source (MIT). The interface is in Vietnamese and English.
 
 Harfiyen runs speech recognition models directly in the browser. The user loads a video or audio file (or speaks into the microphone), gets word-level timestamps, picks a caption style and exports a captioned video. There is no server-side processing of media and no account.
 
@@ -11,7 +11,7 @@ Harfiyen runs speech recognition models directly in the browser. The user loads 
 
 ## Docs
 
-- [README](https://github.com/ozcancelik/harfiyen/blob/main/README.md): features, usage, supported formats and models (in Turkish)
+- [README](https://github.com/ozcancelik/harfiyen/blob/main/README.md): features, usage, supported formats and models (in Vietnamese)
 - [CHANGELOG](https://github.com/ozcancelik/harfiyen/blob/main/CHANGELOG.md): what changed in each release
 - [Deployment notes](https://github.com/ozcancelik/harfiyen/blob/main/docs/DEPLOY.md)
 
