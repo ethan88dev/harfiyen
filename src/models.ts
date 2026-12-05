@@ -111,7 +111,7 @@ export const MODELS: ModelInfo[] = [
   {
     id: "whisper-turbo-q4",
     engine: "whisper",
-    name: "Whisper Turbo Hafif",
+    name: "Whisper Turbo Lite",
     downloadMb: 600,
     spec: "whisper-large-v3-turbo (q4f16 encoder, q4f16 decoder)",
     dir: "whisper-large-v3-turbo",

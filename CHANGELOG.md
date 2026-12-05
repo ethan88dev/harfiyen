@@ -48,7 +48,7 @@ Phiên bản mới ở trên cùng.
 - **31 ngôn ngữ với Whisper:** **Ngôn ngữ trong video** chuyển từ hai nút sang menu thả xuống. Ngoài tiếng Thổ Nhĩ Kỳ và
   tiếng Anh, Whisper chuyển thành văn bản tiếng Đức, Pháp, Tây Ban Nha, Ý, Bồ Đào Nha, Hà Lan, Nga, Ba Lan và 21 ngôn
   ngữ khác (21 ngôn ngữ này là thử nghiệm). Seda, Mihu và Duyu chỉ biết tiếng Thổ Nhĩ Kỳ; khi chọn ngôn ngữ khác, model
-  chuyển sang Whisper Turbo Hafif.
+  chuyển sang Whisper Turbo Lite.
 - **Dịch giữa sáu ngôn ngữ:** Dịch giữa tiếng Thổ Nhĩ Kỳ, Anh, Đức, Pháp, Tây Ban Nha và Nga; **Ngôn ngữ đích** được
   chọn trong menu. Các cặp không có tiếng Anh được dịch hai bước qua tiếng Anh. Lồng tiếng bản dịch (Supertonic 3) đọc
   được tất cả các ngôn ngữ này.
@@ -248,7 +248,7 @@ phụ đề vào video. Âm thanh và video không rời khỏi máy tính của
 
 - **Chuyển thành văn bản trong trình duyệt:** Model [seda-v0.1](https://huggingface.co/atasoglu/seda-v0.1) chạy trên
   card đồ họa (WebGPU). Nếu không có WebGPU có thể chuyển sang CPU.
-- **Whisper Turbo và Whisper Turbo Hafif:** Ít lỗi hơn, tự viết dấu câu và chữ số. Chỉ chạy với file và với WebGPU.
+- **Whisper Turbo và Whisper Turbo Lite:** Ít lỗi hơn, tự viết dấu câu và chữ số. Chỉ chạy với file và với WebGPU.
 - **File:** MP4, MOV, MKV, WebM, MP3, M4A, WAV, FLAC, OGG. File dài được xử lý từng phần.
 - **Micro trực tiếp:** Khi nói, các từ hiện ra sau khoảng một giây (với model Seda).
 - **Tự động thêm dấu câu và chữ hoa:** Dấu nháy cũng được thêm vào hậu tố của tên riêng ("İstanbul'da").

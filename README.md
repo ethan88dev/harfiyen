@@ -66,7 +66,7 @@ riêng, không thuộc repo này; các tính năng cơ bản miễn phí).
   với tiếng Thổ Nhĩ Kỳ. Whisper biết 31 ngôn ngữ: ngôn ngữ chính là tiếng Thổ Nhĩ Kỳ, Anh, Đức, Pháp, Tây Ban Nha, Ý, Bồ Đào Nha,
   Hà Lan, Nga và Ba Lan; tiếng Ukraina, Séc, Romania, Hungary, Hy Lạp, Bulgaria, Thụy Điển, Đan Mạch, Na Uy, Phần Lan,
   Croatia, Serbia, Albania, Azerbaijan, Kazakh, Uzbek, Gruzia, Hindi, Indonesia, Việt và Hàn là thử nghiệm.
-  Seda, Mihu và Duyu chỉ biết tiếng Thổ Nhĩ Kỳ; khi chọn ngôn ngữ khác, model chuyển sang Whisper Turbo Hafif (cần card
+  Seda, Mihu và Duyu chỉ biết tiếng Thổ Nhĩ Kỳ; khi chọn ngôn ngữ khác, model chuyển sang Whisper Turbo Lite (cần card
   đồ họa). Transcript không phải tiếng Thổ Nhĩ Kỳ không áp dụng quy tắc số của tiếng Thổ Nhĩ Kỳ. Video tiếng nước ngoài có thể
   được dịch sang tiếng Thổ Nhĩ Kỳ, làm phụ đề và lồng tiếng (voice-over) tiếng Thổ Nhĩ Kỳ (xem Dịch).
 - Bốn model, chọn ở thanh trên cùng (trên điện thoại là menu **⋯**):
@@ -78,7 +78,7 @@ riêng, không thuộc repo này; các tính năng cơ bản miễn phí).
     Giống Seda, viết chữ thường, không dấu câu; dấu câu được thêm sau.
   - **Duyu** (~85 MB): không cần card đồ họa, chạy trên CPU; tự viết dấu câu và chữ hoa.
     Chỉ chạy với file, không dùng cho ghi trực tiếp; xử lý âm thanh theo đoạn 12–15 giây.
-  - **Whisper Turbo** (~1,5 GB) và **Whisper Turbo Hafif** (~600 MB, encoder 4 bit): ít lỗi hơn,
+  - **Whisper Turbo** (~1,5 GB) và **Whisper Turbo Lite** (~600 MB, encoder 4 bit): ít lỗi hơn,
     tự viết dấu câu, chữ hoa và chữ số. Bản nhẹ có thể sai nhiều hơn một chút với âm thanh khó. Chỉ chạy với file
     và trên card đồ họa (WebGPU, `shader-f16`); xử lý âm thanh theo đoạn 30 giây. Để không bịa ra văn bản ở các
     đoạn im lặng, dùng bộ phát hiện hoạt động giọng nói (Silero VAD).
@@ -317,7 +317,7 @@ npm run dev        # http://localhost:5173
 ```
 
 Lần mở đầu, trình duyệt tải khoảng 190 MB (Seda và ONNX Runtime) và lưu lại; các lần sau chạy từ bộ nhớ đệm,
-không cần internet. Nếu chọn Whisper Turbo, file đầu tiên tải thêm khoảng 1,5 GB (Hafif: 600 MB), nếu chọn Duyu thì
+không cần internet. Nếu chọn Whisper Turbo, file đầu tiên tải thêm khoảng 1,5 GB (Lite: 600 MB), nếu chọn Duyu thì
 khoảng 85 MB. Lần đầu dùng dấu câu tải thêm khoảng 30 MB, dịch tiếng Anh khoảng 360 MB, lồng tiếng tiếng Anh
 (Supertonic 3) khoảng 203 MB, rồi được lưu vào bộ nhớ đệm. Có thể tải trước hoặc xóa model ở **Cài đặt → Model**.
 Âm thanh và văn bản không được gửi lên server để xử lý.
