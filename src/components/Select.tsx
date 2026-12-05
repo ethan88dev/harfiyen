@@ -140,7 +140,10 @@ export function Select<T extends string>({
       const labels = options.map((o) => o.label.toLocaleLowerCase(locale));
       // Labels that all open with the same words ("Tiếng Anh", "Tiếng Đức") are also matched by what follows.
       const shared = labels.reduce((p, l) => {
-        while (p && !l.startsWith(p)) p = p.slice(0, p.lastIndexOf(" ", p.length - 2) + 1);
+        while (p && !l.startsWith(p)) {
+          const cut = p.lastIndexOf(" ", p.length - 2) + 1;
+          p = cut < p.length ? p.slice(0, cut) : "";
+        }
         return p;
       }, labels[0] ?? "");
       const i = labels.findIndex((l) => l.startsWith(want) || (shared.endsWith(" ") && l.slice(shared.length).startsWith(want)));
